@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Receipt Splitter</title>
+<meta name="description" content="Scan receipts with Gemini AI and split itemized bills fairly among friends.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <meta name="theme-color" content="#1f7a5a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -61,7 +63,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 </div>
 
 <h2>Receipts</h2>
-<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<input type="file" id="file" accept="image/*" hidden>
 <button class="btn" id="scan">Scan a receipt</button>
 <div class="status" id="status"></div>
 <div id="receipts"></div>
@@ -76,7 +78,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
   <label for="apiKey">Gemini API key</label>
   <input type="password" id="apiKey" placeholder="Paste your key" autocomplete="off">
   <label for="model">Model (optional)</label>
-  <input type="text" id="model" placeholder="gemini-2.5-flash" autocapitalize="off" autocorrect="off">
+  <input type="text" id="model" placeholder="gemini-3.5-flash-lite" autocapitalize="off" autocorrect="off">
   <div class="row" style="margin-top:12px">
     <button class="chip on" id="saveSet">Save</button>
     <button class="chip" id="reset">Clear all receipts</button>
@@ -89,7 +91,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 var S={people:[],receipts:[]};
 var KEY="receiptSplitter.v1",SKEY="receiptSplitter.settings";
 var CFG={key:"",model:""};
-var MODELS=["gemini-2.5-flash","gemini-3.6-flash","gemini-3.7-flash","gemini-3.8-flash"];
+var MODELS=["gemini-3.5-flash-lite","gemini-3.6-flash","gemini-3.8-flash","gemini-3.1-flash-lite"];
 function uid(){return Math.random().toString(36).slice(2,9)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function eur(c){var n=Math.abs(Math.round(c))/100;return (c<0?"−":"")+n.toFixed(2).replace(".",",")+" €"}
@@ -282,7 +284,6 @@ async function callGemini(model,data){
     body:JSON.stringify({
       contents:[{role:"user",parts:[{text:PROMPT},{inline_data:{mime_type:"image/jpeg",data:data}}]}],
       generationConfig:{
-        temperature:0.1,
         responseMimeType:"application/json",
         responseSchema:{
           type:"OBJECT",
@@ -316,7 +317,6 @@ async function callGemini(model,data){
   var parts=(cand&&cand.content&&cand.content.parts)||[];
   var text=parts.filter(function(p){return !p.thought}).map(function(p){return p.text||""}).join("");
   if(!text.trim())text=parts.map(function(p){return p.text||""}).join("");
-  console.log("[ReceiptSplitter] model:",model,"raw response:",text);
   return extractJsonObject(text);
 }
 
@@ -340,8 +340,7 @@ async function scan(file){
         lastErr=new Error("Empty items from "+list[k]);
       }catch(e){
         lastErr=e;
-        console.warn("[ReceiptSplitter] attempt failed on",list[k],e);
-        var retryable=!e.status||e.status===404||e.status===429||e.status===500||e.status===502||e.status===503||e.status===504||(e.status===400&&/model|not found|supported|schema/i.test(e.message));
+        var retryable=!e.status||e.status===404||e.status===429||e.status===500||e.status===502||e.status===503||e.status===504||(e.status===400&&/model|not found|supported|schema|parameter|temperature/i.test(e.message));
         if(!retryable)break;
         if(e.status===503||e.status===429)await sleep(700);
       }
@@ -350,7 +349,7 @@ async function scan(file){
       if(lastErr&&lastErr.status&&(lastErr.status===401||lastErr.status===403||lastErr.status===429)){
         throw lastErr;
       }
-      st.textContent="Couldn’t find items. Try a clearer, flatter photo.";
+      st.textContent="Couldn’t find items ("+(lastErr?lastErr.message.slice(0,60):"no items")+"). Try a clearer photo.";
     }else{
       addReceipt(normalized.store,normalized.items);
       st.textContent="Found "+normalized.items.length+" items. Tap names to assign them.";
