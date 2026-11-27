@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Receipt Splitter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1f7a5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Splitter">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#76746c;--line:#e4e1d8;--acc:#1f7a5a;--accbg:#dff1e9;--warn:#b4531a;--warnbg:#fbe9dc}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--card:#201f1c;--ink:#f0eee8;--mute:#9a978d;--line:#34322d;--acc:#5cc79d;--accbg:#1d3a2f;--warn:#f0a068;--warnbg:#3a2a1d}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(60px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:6px 0 12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 13px;font-size:15px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.sm{padding:5px 11px;font-size:14px}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:600;width:100%;cursor:pointer}
+.btn.sec{background:var(--accbg);color:var(--acc)}
+.btn:disabled{opacity:.5}
+input[type=text],input[type=number],input[type=password]{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 10px;font-size:16px;min-width:0;width:100%}
+.item{border-top:1px solid var(--line);padding:10px 0}
+.item:first-of-type{border-top:0}
+.item .top{display:flex;gap:8px;margin-bottom:8px}
+.item .nm{flex:1}
+.item .pr{width:84px;text-align:right}
+.x{background:none;border:0;color:var(--mute);font-size:20px;padding:0 4px;cursor:pointer}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
+.muted{color:var(--mute);font-size:14px}
+.pay{font-size:19px;padding:10px 0;border-top:1px solid var(--line)}
+.pay:first-child{border-top:0}
+.pay b{color:var(--acc)}
+.bal{display:flex;justify-content:space-between;font-size:15px;padding:3px 0}
+.status{font-size:14px;color:var(--mute);margin:8px 0}
+.tot{display:flex;justify-content:space-between;font-weight:600;padding-top:8px;border-top:1px solid var(--line);margin-top:4px}
+a{color:var(--acc)}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+</style>
+</head>
+<body>
+<h1>Receipt Splitter</h1>
+
+<h2>People</h2>
+<div class="card">
+  <div class="row" id="people"></div>
+  <div class="row" style="margin-top:10px;flex-wrap:nowrap">
+    <input type="text" id="newName" placeholder="Add a person" maxlength="24">
+    <button class="chip on" id="addPerson">Add</button>
+  </div>
+</div>
+
+<h2>Receipts</h2>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<button class="btn" id="scan">Scan a receipt</button>
+<div class="status" id="status"></div>
+<div id="receipts"></div>
+<button class="btn sec" id="manual">Add receipt manually</button>
+
+<h2>Who pays whom</h2>
+<div class="card" id="settle"></div>
+
+<h2>Settings</h2>
+<div class="card">
+  <div class="muted" id="keyState"></div>
+  <label for="apiKey">Gemini API key</label>
+  <input type="password" id="apiKey" placeholder="Paste your key" autocomplete="off">
+  <label for="model">Model (optional)</label>
+  <input type="text" id="model" placeholder="gemini-2.5-flash" autocapitalize="off" autocorrect="off">
+  <div class="row" style="margin-top:12px">
+    <button class="chip on" id="saveSet">Save</button>
+    <button class="chip" id="reset">Clear all receipts</button>
+  </div>
+  <p class="muted" style="margin-bottom:0">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. The key stays on this phone and is sent only to Google.</p>
+</div>
+
+<script>
+(function(){
+var S={people:[],receipts:[]};
+var KEY="receiptSplitter.v1",SKEY="receiptSplitter.settings";
+var CFG={key:"",model:""};
+var MODELS=["gemini-2.5-flash","gemini-3.6-flash","gemini-3.7-flash","gemini-3.8-flash"];
+function uid(){return Math.random().toString(36).slice(2,9)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function eur(c){var n=Math.abs(Math.round(c))/100;return (c<0?"−":"")+n.toFixed(2).replace(".",",")+" €"}
+function $(i){return document.getElementById(i)}
+function load(){
+  try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.people&&d.receipts)S=d}catch(e){}
+  try{var c=JSON.parse(localStorage.getItem(SKEY)||"null");if(c)CFG=c}catch(e){}
+  if(!S.people.length){S.people=[{id:uid(),name:"Me"}]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveCfg(){try{localStorage.setItem(SKEY,JSON.stringify(CFG))}catch(e){}}
+function pname(id){var p=S.people.find(function(x){return x.id===id});return p?p.name:"?"}
+
+function render(){
+  $("people").innerHTML=S.people.map(function(p){
+    return '<span class="chip on">'+esc(p.name)+(S.people.length>1?' <span data-delp="'+p.id+'" style="opacity:.7;margin-left:4px">✕</span>':'')+'</span>'}).join("");
+  $("receipts").innerHTML=S.receipts.map(function(r,ri){
+    var unassigned=r.items.filter(function(it){return !it.who.length}).length;
+    var total=r.items.reduce(function(a,it){return a+it.price},0);
+    return '<div class="card" data-r="'+r.id+'">'+
+      '<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>'+esc(r.store||("Receipt "+(ri+1)))+'</b><button class="x" style="font-size:14px" data-delr="'+r.id+'">Delete</button></div>'+
+      '<div class="muted" style="margin-bottom:6px">Who paid?</div><div class="row" style="margin-bottom:8px">'+
+      S.people.map(function(p){return '<button class="chip sm'+(r.payer===p.id?' on':'')+'" data-payer="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+'</div>'+
+      r.items.map(function(it){
+        return '<div class="item" data-i="'+it.id+'"><div class="top">'+
+          '<input type="text" class="nm" data-f="name" value="'+esc(it.name)+'">'+
+          '<input type="number" inputmode="decimal" step="0.01" class="pr" data-f="price" value="'+(it.price/100).toFixed(2)+'">'+
+          '<button class="x" data-deli="'+it.id+'">✕</button></div>'+
+          '<div class="row">'+S.people.map(function(p){return '<button class="chip sm'+(it.who.indexOf(p.id)>-1?' on':'')+'" data-who="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+
+          '<button class="chip sm" data-all="1">All</button></div></div>'}).join("")+
+      '<button class="chip sm" data-addi="1" style="margin-top:8px">+ Add item</button>'+
+      '<div class="tot"><span>Total</span><span>'+eur(total)+'</span></div>'+
+      (unassigned?'<div class="warn">'+unassigned+' item'+(unassigned>1?'s':'')+' not assigned yet. Tap a name.</div>':'')+
+      '</div>'}).join("");
+  $("keyState").textContent=CFG.key?"API key saved on this phone.":"No API key yet. Add one to scan receipts.";
+  renderSettle();
+}
+
+function calc(){
+  var bal={};S.people.forEach(function(p){bal[p.id]=0});
+  S.receipts.forEach(function(r){
+    if(!r.payer||bal[r.payer]===undefined)return;
+    r.items.forEach(function(it){
+      var w=it.who.filter(function(id){return bal[id]!==undefined});
+      if(!w.length)return;
+      bal[r.payer]+=it.price;
+      w.forEach(function(id){bal[id]-=it.price/w.length});
+    });
+  });
+  var cr=[],db=[];
+  S.people.forEach(function(p){var c=Math.round(bal[p.id]);if(c>0)cr.push({id:p.id,c:c});else if(c<0)db.push({id:p.id,c:-c})});
+  var pays=[];
+  cr.sort(function(a,b){return b.c-a.c});db.sort(function(a,b){return b.c-a.c});
+  var i=0,j=0;
+  while(i<cr.length&&j<db.length){
+    var m=Math.min(cr[i].c,db[j].c);
+    if(m>0)pays.push({from:db[j].id,to:cr[i].id,c:m});
+    cr[i].c-=m;db[j].c-=m;
+    if(cr[i].c<=0)i++;if(db[j].c<=0)j++;
+  }
+  return {bal:bal,pays:pays};
+}
+
+function renderSettle(){
+  var el=$("settle");
+  if(!S.receipts.length){el.innerHTML='<div class="muted">Scan a receipt to get started.</div>';return}
+  var noPayer=S.receipts.some(function(r){return !r.payer});
+  var r=calc();
+  var h="";
+  if(r.pays.length){h+=r.pays.map(function(p){return '<div class="pay"><b>'+esc(pname(p.from))+'</b> pays <b>'+esc(pname(p.to))+'</b> '+eur(p.c)+'</div>'}).join("")}
+  else h+='<div class="pay">All settled</div>';
+  h+='<div style="margin-top:8px">'+S.people.map(function(p){var b=Math.round(r.bal[p.id]);
+    return '<div class="bal"><span>'+esc(p.name)+'</span><span class="muted">'+(b>0?'is owed '+eur(b):b<0?'owes '+eur(-b):'even')+'</span></div>'}).join("")+'</div>';
+  if(noPayer)h+='<div class="warn">Some receipts have no payer selected.</div>';
+  el.innerHTML=h;
+}
+
+function addReceipt(store,items){
+  var me=S.people[0];
+  S.receipts.unshift({id:uid(),store:store||"",payer:me?me.id:"",items:items.map(function(it){return {id:uid(),name:it.name,price:it.price,who:[]}})});
+  save();render();
+}
+
+/* Scanning with Gemini */
+function shrink(file){return new Promise(function(res,rej){
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){
+    var s=Math.min(1,1600/Math.max(img.width,img.height));
+    var c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(img.width*s));
+    c.height=Math.max(1,Math.round(img.height*s));
+    var ctx=c.getContext("2d");
+    ctx.fillStyle="#ffffff";
+    ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    c.toBlob(function(b){b?res(b):rej(new Error("blob"))},"image/jpeg",0.85);
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("img"))};
+  img.src=url;
+})}
+
+function b64(blob){return new Promise(function(res,rej){
+  var r=new FileReader();
+  r.onload=function(){
+    var str=String(r.result||"");
+    var idx=str.indexOf(",");
+    res(idx>-1?str.slice(idx+1):str);
+  };
+  r.onerror=rej;
+  r.readAsDataURL(blob);
+})}
+
+var PROMPT="Read this receipt image carefully and extract all purchased line items. "+
+ 'Return valid JSON with this exact shape: {"store":"store name or empty string","items":[{"name":"item name","price":1.99}]}. '+
+ "Rules: "+
+ "1) Each item in items must have a non-empty name and a numeric price in currency units (use a dot for decimals, e.g. 1.99). "+
+ "2) If a quantity > 1 is shown on a single line, price should be the total for that line (or unit price if total is not shown). "+
+ "3) Include item discounts/deposits as negative numbers if clearly shown on their own line. "+
+ "4) Exclude subtotal, total, tax/VAT, payment method, card last digits, loyalty points, and change. "+
+ "5) Keep item names in the receipt's language.";
+
+function parseNum(val){
+  if(typeof val==="number")return isFinite(val)?val:NaN;
+  if(typeof val==="string"){
+    var s=val.trim().replace(/\s+/g,"");
+    if(!s)return NaN;
+    var neg=/^-/.test(s)||/\-$/.test(s)||/^\(.*\)$/.test(s);
+    s=s.replace(/[()−–—€$£¥kčzl\s]/gi,"");
+    if(s.indexOf(",")>-1&&s.indexOf(".")>-1){
+      if(s.lastIndexOf(",")>s.lastIndexOf(".")){s=s.replace(/\./g,"").replace(",",".")}
+      else{s=s.replace(/,/g,"")}
+    }else if(s.indexOf(",")>-1){
+      var parts=s.split(",");
+      if(parts.length===2&&parts[1].length<=2){s=parts[0].replace(/\./g,"")+"."+parts[1]}
+      else{s=s.replace(/,/g,"")}
+    }
+    var n=parseFloat(s);
+    if(!isFinite(n))return NaN;
+    if(neg&&n>0)n=-n;
+    return n;
+  }
+  return NaN;
+}
+
+function extractJsonObject(raw){
+  var cleaned=String(raw||"").replace(/```json|```/gi,"").trim();
+  if(!cleaned)return null;
+  try{return JSON.parse(cleaned)}catch(e){}
+  var startObj=cleaned.indexOf("{"),endObj=cleaned.lastIndexOf("}");
+  if(startObj>-1&&endObj>startObj){
+    try{return JSON.parse(cleaned.slice(startObj,endObj+1))}catch(e){}
+  }
+  var startArr=cleaned.indexOf("["),endArr=cleaned.lastIndexOf("]");
+  if(startArr>-1&&endArr>startArr){
+    try{return JSON.parse(cleaned.slice(startArr,endArr+1))}catch(e){}
+  }
+  return null;
+}
+
+function normalizePayload(parsed){
+  var store="";
+  var list=[];
+  if(Array.isArray(parsed)){
+    list=parsed;
+  }else if(parsed&&typeof parsed==="object"){
+    store=String(parsed.store||parsed.merchant||parsed.vendor||"").trim();
+    if(Array.isArray(parsed.items))list=parsed.items;
+    else if(Array.isArray(parsed.line_items))list=parsed.line_items;
+    else if(Array.isArray(parsed.lines))list=parsed.lines;
+    else if(Array.isArray(parsed.products))list=parsed.products;
+  }
+  var items=list.map(function(it){
+    if(!it||typeof it!=="object")return null;
+    var rawName=it.name!==undefined?it.name:(it.title!==undefined?it.title:(it.item!==undefined?it.item:(it.description||"")));
+    var rawPrice=it.price!==undefined?it.price:(it.amount!==undefined?it.amount:(it.total!==undefined?it.total:(it.line_total!==undefined?it.line_total:it.value)));
+    var p=parseNum(rawPrice);
+    if(!isFinite(p))return null;
+    var nm=String(rawName||"").replace(/\s+/g," ").trim().slice(0,60)||"Item";
+    return {name:nm,price:Math.round(p*100)};
+  }).filter(function(x){return x!==null});
+  return {store:store.slice(0,40),items:items};
+}
+
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+async function callGemini(model,data){
+  var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-goog-api-key":CFG.key},
+    body:JSON.stringify({
+      contents:[{role:"user",parts:[{text:PROMPT},{inline_data:{mime_type:"image/jpeg",data:data}}]}],
+      generationConfig:{
+        temperature:0.1,
+        responseMimeType:"application/json",
+        responseSchema:{
+          type:"OBJECT",
+          properties:{
+            store:{type:"STRING"},
+            items:{
+              type:"ARRAY",
+              items:{
+                type:"OBJECT",
+                properties:{
+                  name:{type:"STRING"},
+                  price:{type:"NUMBER"}
+                },
+                required:["name","price"]
+              }
+            }
+          },
+          required:["items"]
+        }
+      }
+    })
+  });
+  var j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){var err=new Error((j&&j.error&&j.error.message)||("HTTP "+r.status));err.status=r.status;throw err}
+  var cand=j&&j.candidates&&j.candidates[0];
+  if(cand&&cand.finishReason==="SAFETY"){
+    var sErr=new Error("Blocked by safety filter");
+    sErr.status=400;
+    throw sErr;
+  }
+  var parts=(cand&&cand.content&&cand.content.parts)||[];
+  var text=parts.filter(function(p){return !p.thought}).map(function(p){return p.text||""}).join("");
+  if(!text.trim())text=parts.map(function(p){return p.text||""}).join("");
+  console.log("[ReceiptSplitter] model:",model,"raw response:",text);
+  return extractJsonObject(text);
+}
+
+async function scan(file){
+  var st=$("status"),btn=$("scan");
+  if(!CFG.key){st.textContent="Add your free Gemini API key in Settings below first.";$("apiKey").scrollIntoView({behavior:"smooth",block:"center"});$("file").value="";return}
+  btn.disabled=true;st.textContent="Reading receipt...";
+  try{
+    var data=await b64(await shrink(file));
+    var list=(CFG.model?[CFG.model]:[]).concat(MODELS.filter(function(m){return m!==CFG.model}));
+    var normalized=null,lastErr=null;
+    for(var k=0;k<list.length;k++){
+      try{
+        st.textContent="Reading receipt ("+list[k]+")...";
+        var parsed=await callGemini(list[k],data);
+        var candidate=normalizePayload(parsed);
+        if(candidate.items.length){
+          normalized=candidate;
+          break;
+        }
+        lastErr=new Error("Empty items from "+list[k]);
+      }catch(e){
+        lastErr=e;
+        console.warn("[ReceiptSplitter] attempt failed on",list[k],e);
+        var retryable=!e.status||e.status===404||e.status===429||e.status===500||e.status===502||e.status===503||e.status===504||(e.status===400&&/model|not found|supported|schema/i.test(e.message));
+        if(!retryable)break;
+        if(e.status===503||e.status===429)await sleep(700);
+      }
+    }
+    if(!normalized||!normalized.items.length){
+      if(lastErr&&lastErr.status&&(lastErr.status===401||lastErr.status===403||lastErr.status===429)){
+        throw lastErr;
+      }
+      st.textContent="Couldn’t find items. Try a clearer, flatter photo.";
+    }else{
+      addReceipt(normalized.store,normalized.items);
+      st.textContent="Found "+normalized.items.length+" items. Tap names to assign them.";
+    }
+  }catch(e){
+    var m=e&&e.status;
+    st.textContent=m===429?"Free limit reached for now. Try again in a minute or later today.":
+      (m===400||m===403)&&/key|api_key/i.test(e&&e.message||"")?"Google says the API key is not valid. Check it in Settings.":
+      m===403?"Google refused the request. Check your API key in Settings.":
+      "Scan failed ("+(e&&e.message?e.message.slice(0,90):"error")+"). Try again or add items manually.";
+  }
+  btn.disabled=false;$("file").value="";
+}
+
+/* Events */
+$("scan").onclick=function(){$("file").click()};
+$("file").onchange=function(e){var f=e.target.files&&e.target.files[0];if(f)scan(f)};
+$("manual").onclick=function(){addReceipt("",[{name:"Item",price:0}])};
+$("addPerson").onclick=addPerson;
+$("newName").onkeydown=function(e){if(e.key==="Enter")addPerson()};
+function addPerson(){var v=$("newName").value.trim();if(!v)return;S.people.push({id:uid(),name:v});$("newName").value="";save();render()}
+$("saveSet").onclick=function(){
+  var k=$("apiKey").value.trim(),m=$("model").value.trim();
+  if(k)CFG.key=k;CFG.model=m;saveCfg();$("apiKey").value="";$("status").textContent="Settings saved.";render()};
+$("reset").onclick=function(){if(confirm("Clear all receipts and people?")){S={people:[{id:uid(),name:"Me"}],receipts:[]};save();render();$("status").textContent=""}};
+
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-delp],[data-delr],[data-deli],[data-payer],[data-who],[data-all],[data-addi]");if(!t)return;
+  var rEl=t.closest("[data-r]"),r=rEl&&S.receipts.find(function(x){return x.id===rEl.dataset.r});
+  var iEl=t.closest("[data-i]"),it=r&&iEl&&r.items.find(function(x){return x.id===iEl.dataset.i});
+  if(t.dataset.delp){var id=t.dataset.delp;S.people=S.people.filter(function(p){return p.id!==id});
+    S.receipts.forEach(function(r){if(r.payer===id)r.payer="";r.items.forEach(function(i){i.who=i.who.filter(function(w){return w!==id})})})}
+  else if(t.dataset.delr){S.receipts=S.receipts.filter(function(x){return x.id!==t.dataset.delr})}
+  else if(t.dataset.deli&&r){r.items=r.items.filter(function(x){return x.id!==t.dataset.deli})}
+  else if(t.dataset.payer&&r){r.payer=t.dataset.payer}
+  else if(t.dataset.who&&it){var k=it.who.indexOf(t.dataset.who);if(k>-1)it.who.splice(k,1);else it.who.push(t.dataset.who)}
+  else if(t.dataset.all&&it){it.who=it.who.length===S.people.length?[]:S.people.map(function(p){return p.id})}
+  else if(t.dataset.addi&&r){r.items.push({id:uid(),name:"Item",price:0,who:[]})}
+  save();render();
+});
+document.addEventListener("change",function(e){
+  var f=e.target.dataset&&e.target.dataset.f;if(!f)return;
+  var rEl=e.target.closest("[data-r]"),iEl=e.target.closest("[data-i]");if(!rEl||!iEl)return;
+  var r=S.receipts.find(function(x){return x.id===rEl.dataset.r});var it=r&&r.items.find(function(x){return x.id===iEl.dataset.i});if(!it)return;
+  if(f==="name")it.name=e.target.value;
+  else{var v=parseFloat(String(e.target.value).replace(",","."));it.price=isFinite(v)?Math.round(v*100):0}
+  save();render();
+});
+
+load();$("model").value=CFG.model||"";render();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+})();
+</script>
+</body>
+</html>
