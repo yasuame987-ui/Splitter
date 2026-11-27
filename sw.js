@@ -1,4 +1,4 @@
-const CACHE_NAME = "receipt-splitter-v2";
+const CACHE_NAME = "receipt-splitter-v8";
 const CORE_ASSETS = [
   "./",
   "./index.html",

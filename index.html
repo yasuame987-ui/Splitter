@@ -3,130 +3,756 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Receipt Splitter</title>
+<title>Splitter</title>
 <meta name="description" content="Scan receipts with Gemini AI and split itemized bills fairly among friends.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="512x512" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<meta name="theme-color" content="#1f7a5a">
+<meta name="theme-color" id="metaTheme" content="#1f7a5a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Splitter">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#76746c;--line:#e4e1d8;--acc:#1f7a5a;--accbg:#dff1e9;--warn:#b4531a;--warnbg:#fbe9dc}
-@media (prefers-color-scheme:dark){:root{--bg:#151513;--card:#201f1c;--ink:#f0eee8;--mute:#9a978d;--line:#34322d;--acc:#5cc79d;--accbg:#1d3a2f;--warn:#f0a068;--warnbg:#3a2a1d}}
-*{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(60px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
-h1{font-size:22px;margin:6px 0 12px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:20px 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 13px;font-size:15px;cursor:pointer}
-.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.chip.sm{padding:5px 11px;font-size:14px}
-.btn{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:600;width:100%;cursor:pointer}
-.btn.sec{background:var(--accbg);color:var(--acc)}
-.btn:disabled{opacity:.5}
-input[type=text],input[type=number],input[type=password]{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 10px;font-size:16px;min-width:0;width:100%}
-.item{border-top:1px solid var(--line);padding:10px 0}
-.item:first-of-type{border-top:0}
-.item .top{display:flex;gap:8px;margin-bottom:8px}
-.item .nm{flex:1}
-.item .pr{width:84px;text-align:right}
-.x{background:none;border:0;color:var(--mute);font-size:20px;padding:0 4px;cursor:pointer}
-.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
-.muted{color:var(--mute);font-size:14px}
-.pay{font-size:19px;padding:10px 0;border-top:1px solid var(--line)}
-.pay:first-child{border-top:0}
-.pay b{color:var(--acc)}
-.bal{display:flex;justify-content:space-between;font-size:15px;padding:3px 0}
-.status{font-size:14px;color:var(--mute);margin:8px 0}
-.tot{display:flex;justify-content:space-between;font-weight:600;padding-top:8px;border-top:1px solid var(--line);margin-top:4px}
-a{color:var(--acc)}
-label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+:root{
+  --bg:#f6f5f1;
+  --surface:#ffffff;
+  --surface-2:#efede6;
+  --ink:#1d1d1b;
+  --ink-soft:#6d6b63;
+  --line:#e2dfd5;
+  --acc:#1f7a5a;
+  --acc-hover:#186248;
+  --acc-ink:#ffffff;
+  --acc-soft:#dff1e9;
+  --acc-soft-ink:#165b43;
+  --warn:#b4531a;
+  --warn-bg:#fbe9dc;
+  --shadow:0 8px 24px rgba(29,29,27,0.06);
+  --shadow-sm:0 2px 8px rgba(29,29,27,0.04);
+  --radius:18px;
+}
+html[data-theme="dark"]{
+  --bg:#151513;
+  --surface:#201f1c;
+  --surface-2:#292824;
+  --ink:#f0eee8;
+  --ink-soft:#9c998f;
+  --line:#34322d;
+  --acc:#5cc79d;
+  --acc-hover:#4ab58b;
+  --acc-ink:#10291f;
+  --acc-soft:#1d3a2f;
+  --acc-soft-ink:#8ee3c0;
+  --warn:#f0a068;
+  --warn-bg:#3a2a1d;
+  --shadow:0 8px 24px rgba(0,0,0,0.28);
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.2);
+}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]){
+    --bg:#151513;
+    --surface:#201f1c;
+    --surface-2:#292824;
+    --ink:#f0eee8;
+    --ink-soft:#9c998f;
+    --line:#34322d;
+    --acc:#5cc79d;
+    --acc-hover:#4ab58b;
+    --acc-ink:#10291f;
+    --acc-soft:#1d3a2f;
+    --acc-soft-ink:#8ee3c0;
+    --warn:#f0a068;
+    --warn-bg:#3a2a1d;
+    --shadow:0 8px 24px rgba(0,0,0,0.28);
+    --shadow-sm:0 2px 8px rgba(0,0,0,0.2);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+
+/* Top App Bar */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:var(--surface);
+  border-bottom:1px solid var(--line);
+  padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;
+}
+.topbar-inner{max-width:540px;margin:0 auto;display:grid;grid-template-columns:38px 1fr 38px;align-items:center}
+.brand-center{text-align:center}
+.brand-title{font-size:18px;font-weight:800;letter-spacing:-0.02em;color:var(--ink);display:inline-flex;align-items:center;gap:7px}
+.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--acc);display:inline-block}
+.brand-sub{font-size:11.5px;font-weight:600;color:var(--ink-soft);margin-top:1px}
+.icon-btn{
+  width:38px;height:38px;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);display:grid;place-items:center;
+  cursor:pointer;transition:transform .12s;position:relative;
+}
+.icon-btn:active{transform:scale(0.94)}
+.dot-ind{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--warn);border:1.5px solid var(--surface)}
+
+/* Main Container */
+.wrap{max-width:540px;margin:0 auto;padding:16px 16px 0}
+
+/* Hero Summary Card */
+.hero{
+  background:linear-gradient(145deg,#1f7a5a 0%,#175c43 100%);
+  color:#ffffff;border-radius:22px;padding:20px 18px;
+  box-shadow:var(--shadow);margin-bottom:18px;text-align:center;
+}
+.hero-label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;opacity:0.88}
+.hero-val{font-size:34px;font-weight:800;letter-spacing:-0.03em;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.hero-pill{
+  display:inline-block;background:rgba(255,255,255,0.18);
+  border-radius:999px;padding:4px 13px;font-size:12.5px;font-weight:600;margin-bottom:16px;
+}
+.hero-pill.warn{background:rgba(255,220,175,0.26);color:#fff6e8}
+.hero-actions{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+.btn-hero{
+  border:0;background:#ffffff;color:#175c43;border-radius:13px;
+  padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .12s,opacity .15s;
+}
+.btn-hero:active{transform:scale(0.97)}
+.btn-hero:disabled{opacity:0.6;cursor:not-allowed}
+.btn-hero-sec{
+  border:1px solid rgba(255,255,255,0.32);background:rgba(255,255,255,0.12);color:#ffffff;
+  border-radius:13px;padding:12px 12px;font-size:14.5px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s;
+}
+.btn-hero-sec:active{transform:scale(0.97)}
+
+/* Toast / Status Banner */
+.toast{
+  display:none;align-items:center;justify-content:center;gap:10px;background:var(--surface);
+  border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:14px;padding:11px 14px;margin-bottom:16px;font-size:13.5px;
+  color:var(--ink);box-shadow:var(--shadow-sm);text-align:center;
+}
+.toast.show{display:flex}
+.spinner{
+  width:16px;height:16px;border:2.5px solid var(--acc-soft);border-top-color:var(--acc);
+  border-radius:50%;animation:spin .75s linear infinite;flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Section Headers */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
+.sec-title{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft)}
+.sec-count{font-size:12px;font-weight:700;color:var(--acc-soft-ink);background:var(--acc-soft);padding:2px 9px;border-radius:999px}
+
+/* Cards */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px;margin-bottom:14px;box-shadow:var(--shadow-sm);
+}
+
+/* Monthly Breakdown */
+.month-nav{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.month-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:10px;width:32px;height:32px;display:grid;place-items:center;
+  font-size:14px;font-weight:700;cursor:pointer;
+}
+.month-lbl{font-size:15px;font-weight:800;color:var(--ink)}
+.m-row{padding:9px 0;border-bottom:1px dashed var(--line)}
+.m-row:last-child{border-bottom:0;padding-bottom:2px}
+.m-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.m-who{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
+.m-amt{font-size:15.5px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.m-bar-wrap{height:7px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:4px}
+.m-bar{height:100%;background:var(--acc);border-radius:999px;transition:width .25s ease}
+.m-sub{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-soft)}
+
+/* People Avatars & Chips */
+.people-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.person-pill{
+  display:inline-flex;align-items:center;gap:7px;background:var(--acc-soft);
+  color:var(--acc-soft-ink);border-radius:999px;
+  padding:5px 11px 5px 6px;font-size:14px;font-weight:600;
+}
+.avatar{
+  width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--acc-ink);
+  font-size:11px;font-weight:800;display:grid;place-items:center;text-transform:uppercase;flex-shrink:0;
+}
+.del-x{
+  border:0;background:rgba(0,0,0,0.08);color:inherit;width:19px;height:19px;
+  border-radius:50%;font-size:11px;display:grid;place-items:center;cursor:pointer;padding:0;
+}
+.add-bar{display:flex;gap:8px}
+.inp{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:12px;padding:10px 12px;font-size:15px;width:100%;min-width:0;
+  transition:border-color .15s,box-shadow .15s;
+}
+.inp:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(31,122,90,0.16)}
+.btn-acc{
+  border:0;background:var(--acc);color:var(--acc-ink);border-radius:12px;
+  padding:0 16px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.btn-soft{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;
+}
+
+/* Receipt Cards */
+.rcp-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.rcp-store{
+  font-size:16px;font-weight:700;color:var(--ink);border:0;background:transparent;
+  padding:3px 6px;border-radius:8px;width:100%;min-width:0;
+}
+.rcp-store:focus{outline:none;background:var(--bg)}
+.rcp-act{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);
+  border-radius:10px;padding:5px 9px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;
+}
+.rcp-act.save-h{background:var(--acc-soft);border-color:transparent;color:var(--acc-soft-ink)}
+.payer-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.payer-lbl{font-size:12.5px;font-weight:600;color:var(--ink-soft)}
+.chip-group{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);
+  border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .14s;
+}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip.all-btn{background:var(--acc-soft);border-color:transparent;color:var(--acc-soft-ink)}
+
+/* Line Items */
+.item-row{padding:11px 0;border-bottom:1px solid var(--line)}
+.item-row:last-of-type{border-bottom:0}
+.item-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.item-nm{
+  flex:1;min-width:0;border:1px solid transparent;background:var(--surface-2);
+  color:var(--ink);border-radius:10px;padding:7px 10px;font-size:14.5px;font-weight:500;
+}
+.item-nm:focus{outline:none;border-color:var(--acc);background:var(--bg)}
+.item-pr{
+  width:84px;border:1px solid transparent;background:var(--surface-2);
+  color:var(--ink);border-radius:10px;padding:7px 9px;font-size:14.5px;
+  font-weight:700;text-align:right;font-variant-numeric:tabular-nums;
+}
+.item-pr:focus{outline:none;border-color:var(--acc);background:var(--bg)}
+.item-rm{border:0;background:transparent;color:var(--ink-soft);font-size:18px;padding:2px 6px;cursor:pointer;opacity:0.65}
+
+.rcp-foot{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:11px;margin-top:4px;border-top:1px solid var(--line);
+}
+.btn-ghost{
+  border:1px dashed var(--line);background:var(--bg);color:var(--acc);
+  border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;
+}
+.rcp-total{font-size:16px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.alert-pill{
+  margin-top:10px;background:var(--warn-bg);color:var(--warn);
+  border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;
+  text-align:center;
+}
+
+/* Settlement Transfers */
+.transfer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid var(--line);
+}
+.transfer:last-child{border-bottom:0}
+.transfer-who{display:flex;align-items:center;gap:8px;font-size:15px}
+.arrow-badge{
+  background:var(--acc-soft);color:var(--acc-soft-ink);border-radius:999px;
+  padding:2px 8px;font-size:11px;font-weight:700;
+}
+.transfer-amt{font-size:17px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+.bal-list{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.bal-row{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;color:var(--ink-soft)}
+.pos{color:var(--acc);font-weight:700}
+.neg{color:var(--warn);font-weight:700}
+
+/* History Cards */
+.hist-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.hist-title{font-size:16px;font-weight:700;color:var(--ink)}
+.hist-meta{font-size:12px;color:var(--ink-soft);margin-top:2px}
+.hist-amt{font-size:17px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist-items{background:var(--bg);border-radius:12px;padding:9px 11px;margin:8px 0;font-size:13px}
+.hist-line{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.hist-line:last-child{border-bottom:0}
+.hist-who{font-size:11.5px;color:var(--ink-soft)}
+.hist-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+
+/* Empty State */
+.empty{text-align:center;padding:28px 16px;color:var(--ink-soft)}
+.empty-ico{
+  width:50px;height:50px;border-radius:16px;background:var(--acc-soft);color:var(--acc);
+  display:grid;place-items:center;margin:0 auto 10px;
+}
+
+/* Bottom Tab Bar */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:25;
+  background:var(--surface);border-top:1px solid var(--line);
+  padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));
+}
+.tabbar-inner{max-width:540px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tab{
+  border:0;background:transparent;color:var(--ink-soft);border-radius:14px;
+  padding:7px 4px;font-size:11.5px;font-weight:700;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .15s;
+}
+.tab.active{background:var(--acc-soft);color:var(--acc-soft-ink)}
+
+/* Settings & Tools */
+.seg-control{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+  background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;
+}
+.seg-btn{
+  border:0;background:transparent;color:var(--ink-soft);border-radius:9px;
+  padding:8px 6px;font-size:13px;font-weight:700;cursor:pointer;text-align:center;
+}
+.seg-btn.active{background:var(--acc);color:var(--acc-ink)}
+
+/* Calculator Widget */
+.calc-display{
+  background:var(--bg);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;text-align:right;margin-bottom:10px;
+}
+.calc-expr{font-size:12px;color:var(--ink-soft);min-height:16px;font-variant-numeric:tabular-nums}
+.calc-val{font-size:26px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;overflow-x:auto}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.cbtn{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:12px;padding:12px 0;font-size:16px;font-weight:700;cursor:pointer;
+  text-align:center;transition:transform .08s;
+}
+.cbtn:active{transform:scale(0.95)}
+.cbtn.op{background:var(--acc-soft);color:var(--acc-soft-ink);border-color:transparent}
+.cbtn.eq{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+
+.field-lbl{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);margin:12px 0 5px}
+.hint{font-size:12.5px;color:var(--ink-soft);margin-top:10px;line-height:1.45;text-align:center}
+.hint a{color:var(--acc);font-weight:700}
+
+.view{display:none}
+.view.active{display:block}
 </style>
 </head>
 <body>
-<h1>Receipt Splitter</h1>
 
-<h2>People</h2>
-<div class="card">
-  <div class="row" id="people"></div>
-  <div class="row" style="margin-top:10px;flex-wrap:nowrap">
-    <input type="text" id="newName" placeholder="Add a person" maxlength="24">
-    <button class="chip on" id="addPerson">Add</button>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn" id="quickTheme" aria-label="Toggle Theme" title="Switch Light/Dark Theme">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+    <div class="brand-center">
+      <div class="brand-title"><span class="brand-dot"></span>Splitter</div>
+      <div class="brand-sub" id="topMeta">1 member</div>
+    </div>
+    <button class="icon-btn" data-go="settings" aria-label="Settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      <span class="dot-ind" id="keyDot" title="API key needed"></span>
+    </button>
   </div>
-</div>
+</header>
 
-<h2>Receipts</h2>
-<input type="file" id="file" accept="image/*" hidden>
-<button class="btn" id="scan">Scan a receipt</button>
-<div class="status" id="status"></div>
-<div id="receipts"></div>
-<button class="btn sec" id="manual">Add receipt manually</button>
-
-<h2>Who pays whom</h2>
-<div class="card" id="settle"></div>
-
-<h2>Settings</h2>
-<div class="card">
-  <div class="muted" id="keyState"></div>
-  <label for="apiKey">Gemini API key</label>
-  <input type="password" id="apiKey" placeholder="Paste your key" autocomplete="off">
-  <label for="model">Model (optional)</label>
-  <input type="text" id="model" placeholder="gemini-3.5-flash-lite" autocapitalize="off" autocorrect="off">
-  <div class="row" style="margin-top:12px">
-    <button class="chip on" id="saveSet">Save</button>
-    <button class="chip" id="reset">Clear all receipts</button>
+<main class="wrap">
+  <div class="toast" id="toast">
+    <div class="spinner" id="spin" style="display:none"></div>
+    <span id="status"></span>
   </div>
-  <p class="muted" style="margin-bottom:0">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. The key stays on this phone and is sent only to Google.</p>
-</div>
+
+  <!-- TAB 1: RECEIPTS & ACTIVE SPLIT -->
+  <section class="view active" id="view-receipts">
+    <div class="hero">
+      <div class="hero-label" id="heroLabel">Your Monthly Spend</div>
+      <div class="hero-val" id="heroTotal">0,00 €</div>
+      <div class="hero-pill" id="heroBadge">All settled • 0 receipts</div>
+      <div class="hero-actions">
+        <input type="file" id="file" accept="image/*" hidden>
+        <button class="btn-hero" id="scan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Scan Receipt
+        </button>
+        <button class="btn-hero-sec" id="manual">+ Manual</button>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-title">Group Members</span>
+      <span class="sec-count" id="pplCount">1</span>
+    </div>
+    <div class="card">
+      <div class="people-row" id="people"></div>
+      <div class="add-bar">
+        <input type="text" class="inp" id="newName" placeholder="Add a person..." maxlength="24">
+        <button class="btn-acc" id="addPerson">Add</button>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-title">Current Receipts</span>
+      <span class="sec-count" id="rcpCount">0</span>
+    </div>
+    <div id="receipts"></div>
+
+    <div class="sec-head">
+      <span class="sec-title">Who Pays Whom</span>
+      <span class="sec-count" id="txCount">0 transfers</span>
+    </div>
+    <div class="card" id="settle"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <button class="btn-acc" id="copySummary" style="padding:12px;font-size:14px">Copy Summary</button>
+      <button class="btn-soft" id="archiveAll" style="padding:12px;font-size:14px">Save All to History</button>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-title">Monthly Spend Per Person</span>
+      <span class="sec-count" id="monthGroupTotal">0,00 €</span>
+    </div>
+    <div class="card">
+      <div class="month-nav">
+        <button class="month-btn" id="prevMonth" aria-label="Previous month">‹</button>
+        <span class="month-lbl" id="monthLabel">November 2026</span>
+        <button class="month-btn" id="nextMonth" aria-label="Next month">›</button>
+      </div>
+      <div id="monthlyBreakdown"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PREVIOUS RECEIPTS (HISTORY) -->
+  <section class="view" id="view-history">
+    <div class="sec-head">
+      <span class="sec-title">Previous Receipts</span>
+      <span class="sec-count" id="histCount">0 saved</span>
+    </div>
+    <div class="card" style="padding:11px 13px">
+      <input type="search" class="inp" id="histSearch" placeholder="Search store or item in history...">
+    </div>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- TAB 3: SETTINGS & TOOLS -->
+  <section class="view" id="view-settings">
+    <div class="sec-head">
+      <span class="sec-title">Appearance & Currency</span>
+    </div>
+    <div class="card">
+      <label class="field-lbl" style="margin-top:0">Theme Mode</label>
+      <div class="seg-control" id="themeSeg">
+        <button class="seg-btn" data-theme-opt="auto">Auto</button>
+        <button class="seg-btn" data-theme-opt="light">Light</button>
+        <button class="seg-btn" data-theme-opt="dark">Dark</button>
+      </div>
+
+      <label class="field-lbl">Currency Symbol</label>
+      <div class="seg-control" style="grid-template-columns:repeat(5,1fr)" id="currSeg">
+        <button class="seg-btn" data-curr="€">€ EUR</button>
+        <button class="seg-btn" data-curr="$">$ USD</button>
+        <button class="seg-btn" data-curr="£">£ GBP</button>
+        <button class="seg-btn" data-curr="Kč">Kč CZK</button>
+        <button class="seg-btn" data-curr="zł">zł PLN</button>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-title">Quick Calculator</span>
+      <span class="sec-count">Utility</span>
+    </div>
+    <div class="card">
+      <div class="calc-display">
+        <div class="calc-expr" id="calcExpr"></div>
+        <div class="calc-val" id="calcVal">0</div>
+      </div>
+      <div class="calc-grid" id="calcGrid">
+        <button class="cbtn op" data-c="C">C</button>
+        <button class="cbtn op" data-c="BS">⌫</button>
+        <button class="cbtn op" data-c="%">%</button>
+        <button class="cbtn op" data-c="/">÷</button>
+        <button class="cbtn" data-c="7">7</button>
+        <button class="cbtn" data-c="8">8</button>
+        <button class="cbtn" data-c="9">9</button>
+        <button class="cbtn op" data-c="*">×</button>
+        <button class="cbtn" data-c="4">4</button>
+        <button class="cbtn" data-c="5">5</button>
+        <button class="cbtn" data-c="6">6</button>
+        <button class="cbtn op" data-c="-">−</button>
+        <button class="cbtn" data-c="1">1</button>
+        <button class="cbtn" data-c="2">2</button>
+        <button class="cbtn" data-c="3">3</button>
+        <button class="cbtn op" data-c="+">+</button>
+        <button class="cbtn" data-c="0" style="grid-column:span 2">0</button>
+        <button class="cbtn" data-c=".">.</button>
+        <button class="cbtn eq" data-c="=">=</button>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-title">Gemini Scanner & Data</span>
+    </div>
+    <div class="card">
+      <div id="keyState" style="font-size:13px;font-weight:700;color:var(--acc);text-align:center"></div>
+      <label class="field-lbl" for="apiKey">Gemini API Key</label>
+      <input type="password" class="inp" id="apiKey" placeholder="Paste your AIza... key" autocomplete="off">
+
+      <label class="field-lbl" for="model">Model Override (optional)</label>
+      <input type="text" class="inp" id="model" placeholder="gemini-3.5-flash-lite" autocapitalize="off" autocorrect="off">
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+        <button class="btn-acc" id="saveSet" style="padding:11px">Save Key</button>
+        <button class="btn-soft" id="reset">Reset All Data</button>
+      </div>
+      <p class="hint">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Stored locally on this device only.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Tab Bar -->
+<nav class="tabbar" aria-label="Primary">
+  <div class="tabbar-inner">
+    <button class="tab active" data-tab="receipts">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 12h6"/></svg>
+      Receipts
+    </button>
+    <button class="tab" data-tab="history">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      History
+    </button>
+    <button class="tab" data-tab="settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      Settings
+    </button>
+  </div>
+</nav>
 
 <script>
 (function(){
-var S={people:[],receipts:[]};
+var S={people:[],receipts:[],history:[]};
 var KEY="receiptSplitter.v1",SKEY="receiptSplitter.settings";
-var CFG={key:"",model:""};
+var CFG={key:"",model:"",theme:"auto",curr:"€"};
 var MODELS=["gemini-3.5-flash-lite","gemini-3.6-flash","gemini-3.8-flash","gemini-3.1-flash-lite"];
+var selectedMonthOffset=0; // 0 = current month, -1 = previous month, etc.
+
 function uid(){return Math.random().toString(36).slice(2,9)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function eur(c){var n=Math.abs(Math.round(c))/100;return (c<0?"−":"")+n.toFixed(2).replace(".",",")+" €"}
+function fmtMoney(c){
+  var n=Math.abs(Math.round(c))/100;
+  var sym=CFG.curr||"€";
+  var num=n.toFixed(2).replace(".",",");
+  return (c<0?"−":"")+(sym==="$"||sym==="£"?sym+num:num+" "+sym);
+}
+function fmtDate(ts){
+  if(!ts)return "";
+  try{
+    return new Date(ts).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  }catch(e){return ""}
+}
+function getTargetMonth(offset){
+  var now=new Date();
+  return new Date(now.getFullYear(),now.getMonth()+(offset||0),1);
+}
+function isSameMonth(ts,targetDate){
+  var d=ts?new Date(ts):new Date();
+  if(isNaN(d.getTime()))d=new Date();
+  return d.getFullYear()===targetDate.getFullYear()&&d.getMonth()===targetDate.getMonth();
+}
 function $(i){return document.getElementById(i)}
+function initials(name){
+  var parts=String(name||"?").trim().split(/\s+/);
+  return (parts[0][0]+(parts[1]?parts[1][0]:"")).toUpperCase();
+}
+function toast(msg,loading){
+  var box=$("toast"),sp=$("spin"),st=$("status");
+  if(!msg){box.classList.remove("show");return}
+  st.textContent=msg;
+  sp.style.display=loading?"block":"none";
+  box.classList.add("show");
+}
+function applyTheme(){
+  var t=CFG.theme||"auto";
+  var html=document.documentElement;
+  if(t==="light")html.setAttribute("data-theme","light");
+  else if(t==="dark")html.setAttribute("data-theme","dark");
+  else html.removeAttribute("data-theme");
+  document.querySelectorAll("[data-theme-opt]").forEach(function(b){
+    b.classList.toggle("active",b.dataset.themeOpt===t);
+  });
+  document.querySelectorAll("[data-curr]").forEach(function(b){
+    b.classList.toggle("active",b.dataset.curr===(CFG.curr||"€"));
+  });
+}
 function load(){
-  try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.people&&d.receipts)S=d}catch(e){}
-  try{var c=JSON.parse(localStorage.getItem(SKEY)||"null");if(c)CFG=c}catch(e){}
-  if(!S.people.length){S.people=[{id:uid(),name:"Me"}]}}
+  try{
+    var d=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(d&&d.people&&d.receipts){
+      S.people=d.people;
+      S.receipts=d.receipts;
+      S.history=Array.isArray(d.history)?d.history:[];
+    }
+  }catch(e){}
+  try{var c=JSON.parse(localStorage.getItem(SKEY)||"null");if(c)CFG=Object.assign({key:"",model:"",theme:"auto",curr:"€"},c)}catch(e){}
+  if(!S.people.length){S.people=[{id:uid(),name:"Me"}]}
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function saveCfg(){try{localStorage.setItem(SKEY,JSON.stringify(CFG))}catch(e){}}
 function pname(id){var p=S.people.find(function(x){return x.id===id});return p?p.name:"?"}
 
+/* Compute exact monthly consumption share + paid upfront per person */
+function calcMonthlyStats(targetDate){
+  var stats={};
+  var order=[];
+  S.people.forEach(function(p){
+    stats[p.id]={id:p.id,name:p.name,consumed:0,paid:0};
+    order.push(p.id);
+  });
+
+  var allReceipts=[];
+  S.receipts.forEach(function(r){
+    allReceipts.push({receipt:r,ts:r.createdAt||Date.now(),isHistory:false});
+  });
+  S.history.forEach(function(h){
+    allReceipts.push({receipt:h,ts:h.createdAt||h.archivedAt||Date.now(),isHistory:true});
+  });
+
+  var monthReceiptCount=0;
+  allReceipts.forEach(function(entry){
+    if(!isSameMonth(entry.ts,targetDate))return;
+    monthReceiptCount++;
+    var r=entry.receipt;
+    var rTotal=(r.items||[]).reduce(function(sum,it){return sum+(it.price||0)},0);
+    if(r.payer){
+      if(!stats[r.payer]){
+        stats[r.payer]={id:r.payer,name:r.payerName||pname(r.payer),consumed:0,paid:0};
+        order.push(r.payer);
+      }
+      stats[r.payer].paid+=rTotal;
+    }
+    (r.items||[]).forEach(function(it){
+      var whoList=Array.isArray(it.who)?it.who:[];
+      if(!whoList.length)return;
+      // Exact fractional split: if 2 people are selected (e.g., tapping Everyone in a 2-person group),
+      // each person gets exactly item.price / 2 (half). For N people, item.price / N.
+      var share=it.price/whoList.length;
+      whoList.forEach(function(pid,idx){
+        if(!stats[pid]){
+          var fallbackName=(it.whoNames&&it.whoNames[idx])||pname(pid);
+          stats[pid]={id:pid,name:fallbackName,consumed:0,paid:0};
+          order.push(pid);
+        }
+        stats[pid].consumed+=share;
+      });
+    });
+  });
+
+  var list=order.map(function(id){return stats[id]});
+  var totalGroupConsumed=list.reduce(function(s,x){return s+x.consumed},0);
+  return {list:list,byId:stats,totalGroupConsumed:totalGroupConsumed,receiptCount:monthReceiptCount};
+}
+
 function render(){
+  applyTheme();
+  var nowMonth=getTargetMonth(0);
+  var curMonthStats=calcMonthlyStats(nowMonth);
+  var me=S.people[0];
+  var meSpend=me&&curMonthStats.byId[me.id]?curMonthStats.byId[me.id].consumed:0;
+  var monthShort=nowMonth.toLocaleDateString(undefined,{month:"short"});
+
+  $("heroLabel").textContent=(me?me.name:"Your")+" • "+monthShort+" Spend";
+  $("heroTotal").textContent=fmtMoney(meSpend);
+
+  // Smart status pill (Option A)
+  var totalUnassigned=S.receipts.reduce(function(sum,r){
+    return sum+r.items.filter(function(it){return !it.who.length}).length;
+  },0);
+  var pillEl=$("heroBadge");
+  pillEl.classList.remove("warn");
+  if(totalUnassigned>0){
+    pillEl.textContent=totalUnassigned+" item"+(totalUnassigned===1?"":"s")+" left to assign";
+    pillEl.classList.add("warn");
+  }else{
+    var activeCalc=calc();
+    var myNet=me?Math.round(activeCalc.bal[me.id]||0):0;
+    if(myNet>0){
+      pillEl.textContent="You get back "+fmtMoney(myNet);
+    }else if(myNet<0){
+      pillEl.textContent="You owe "+fmtMoney(-myNet);
+      pillEl.classList.add("warn");
+    }else{
+      pillEl.textContent="All settled • "+curMonthStats.receiptCount+" receipt"+(curMonthStats.receiptCount===1?"":"s")+" this month";
+    }
+  }
+
+  $("topMeta").textContent=S.people.length+" member"+(S.people.length===1?"":"s")+" • "+(CFG.key?"Scanner ready":"API key needed");
+  $("pplCount").textContent=S.people.length;
+  $("rcpCount").textContent=S.receipts.length;
+  $("keyDot").style.display=CFG.key?"none":"block";
+
   $("people").innerHTML=S.people.map(function(p){
-    return '<span class="chip on">'+esc(p.name)+(S.people.length>1?' <span data-delp="'+p.id+'" style="opacity:.7;margin-left:4px">✕</span>':'')+'</span>'}).join("");
-  $("receipts").innerHTML=S.receipts.map(function(r,ri){
-    var unassigned=r.items.filter(function(it){return !it.who.length}).length;
-    var total=r.items.reduce(function(a,it){return a+it.price},0);
-    return '<div class="card" data-r="'+r.id+'">'+
-      '<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>'+esc(r.store||("Receipt "+(ri+1)))+'</b><button class="x" style="font-size:14px" data-delr="'+r.id+'">Delete</button></div>'+
-      '<div class="muted" style="margin-bottom:6px">Who paid?</div><div class="row" style="margin-bottom:8px">'+
-      S.people.map(function(p){return '<button class="chip sm'+(r.payer===p.id?' on':'')+'" data-payer="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+'</div>'+
-      r.items.map(function(it){
-        return '<div class="item" data-i="'+it.id+'"><div class="top">'+
-          '<input type="text" class="nm" data-f="name" value="'+esc(it.name)+'">'+
-          '<input type="number" inputmode="decimal" step="0.01" class="pr" data-f="price" value="'+(it.price/100).toFixed(2)+'">'+
-          '<button class="x" data-deli="'+it.id+'">✕</button></div>'+
-          '<div class="row">'+S.people.map(function(p){return '<button class="chip sm'+(it.who.indexOf(p.id)>-1?' on':'')+'" data-who="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+
-          '<button class="chip sm" data-all="1">All</button></div></div>'}).join("")+
-      '<button class="chip sm" data-addi="1" style="margin-top:8px">+ Add item</button>'+
-      '<div class="tot"><span>Total</span><span>'+eur(total)+'</span></div>'+
-      (unassigned?'<div class="warn">'+unassigned+' item'+(unassigned>1?'s':'')+' not assigned yet. Tap a name.</div>':'')+
-      '</div>'}).join("");
-  $("keyState").textContent=CFG.key?"API key saved on this phone.":"No API key yet. Add one to scan receipts.";
+    return '<span class="person-pill"><span class="avatar">'+esc(initials(p.name))+'</span>'+esc(p.name)+
+      (S.people.length>1?'<button class="del-x" data-delp="'+p.id+'" aria-label="Remove">✕</button>':'')+'</span>';
+  }).join("");
+
+  if(!S.receipts.length){
+    $("receipts").innerHTML='<div class="card empty"><div class="empty-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 12h5"/></svg></div><strong style="color:var(--ink)">No active receipts</strong><div style="font-size:13.5px;margin-top:4px">Tap <b>Scan Receipt</b> above or check <b>History</b> for saved bills.</div></div>';
+  } else {
+    $("receipts").innerHTML=S.receipts.map(function(r,ri){
+      var unassigned=r.items.filter(function(it){return !it.who.length}).length;
+      var total=r.items.reduce(function(a,it){return a+it.price},0);
+      var allSelectedBtn=S.people.length===2?"Both (50/50)":"Everyone";
+      return '<div class="card" data-r="'+r.id+'">'+
+        '<div class="rcp-head">'+
+          '<input type="text" class="rcp-store" data-rf="store" value="'+esc(r.store||("Receipt "+(ri+1)))+'" aria-label="Store name">'+
+          '<button class="rcp-act save-h" data-archr="'+r.id+'" title="Move to History">Archive</button>'+
+          '<button class="rcp-act" data-delr="'+r.id+'">Delete</button>'+
+        '</div>'+
+        '<div class="payer-bar"><span class="payer-lbl">Paid by</span><div class="chip-group">'+
+        S.people.map(function(p){return '<button class="chip'+(r.payer===p.id?' on':'')+'" data-payer="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+
+        '</div></div>'+
+        r.items.map(function(it){
+          var isAllOn=it.who.length===S.people.length&&S.people.length>1;
+          return '<div class="item-row" data-i="'+it.id+'"><div class="item-top">'+
+            '<input type="text" class="item-nm" data-f="name" value="'+esc(it.name)+'" aria-label="Item name">'+
+            '<input type="number" inputmode="decimal" step="0.01" class="item-pr" data-f="price" value="'+(it.price/100).toFixed(2)+'" aria-label="Price">'+
+            '<button class="item-rm" data-deli="'+it.id+'" aria-label="Delete item">✕</button></div>'+
+            '<div class="chip-group">'+S.people.map(function(p){return '<button class="chip'+(it.who.indexOf(p.id)>-1?' on':'')+'" data-who="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+
+            (S.people.length>1?'<button class="chip all-btn'+(isAllOn?' on':'')+'" data-all="1">'+allSelectedBtn+'</button>':'')+'</div></div>'}).join("")+
+        '<div class="rcp-foot"><button class="btn-ghost" data-addi="1">+ Add item</button><span class="rcp-total">'+fmtMoney(total)+'</span></div>'+
+        (unassigned?'<div class="alert-pill">'+unassigned+' unassigned item'+(unassigned>1?'s':'')+' — tap names above</div>':'')+
+        '</div>';
+    }).join("");
+  }
+
+  $("keyState").textContent=CFG.key?"✓ API key saved on this device":"⚠ No API key saved yet";
   renderSettle();
+  renderMonthlyBreakdown();
+  renderHistory();
+}
+
+function renderMonthlyBreakdown(){
+  var targetDate=getTargetMonth(selectedMonthOffset);
+  var mStats=calcMonthlyStats(targetDate);
+  $("monthLabel").textContent=targetDate.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  $("monthGroupTotal").textContent=fmtMoney(mStats.totalGroupConsumed)+" split";
+  $("nextMonth").disabled=selectedMonthOffset>=0;
+  $("nextMonth").style.opacity=selectedMonthOffset>=0?"0.35":"1";
+
+  var el=$("monthlyBreakdown");
+  if(!mStats.list.length||mStats.receiptCount===0){
+    el.innerHTML='<div class="empty" style="padding:14px 8px">No receipts logged in '+esc($("monthLabel").textContent)+'.</div>';
+    return;
+  }
+  var maxVal=Math.max(1,mStats.list.reduce(function(mx,x){return Math.max(mx,x.consumed)},0));
+  el.innerHTML=mStats.list.map(function(x){
+    var pct=Math.min(100,Math.round((x.consumed/maxVal)*100));
+    return '<div class="m-row">'+
+      '<div class="m-top">'+
+        '<div class="m-who"><span class="avatar">'+esc(initials(x.name))+'</span><span>'+esc(x.name)+'</span></div>'+
+        '<div class="m-amt">'+fmtMoney(x.consumed)+'</div>'+
+      '</div>'+
+      '<div class="m-bar-wrap"><div class="m-bar" style="width:'+pct+'%"></div></div>'+
+      '<div class="m-sub"><span>Personal share</span><span>Paid upfront: '+fmtMoney(x.paid)+'</span></div>'+
+    '</div>';
+  }).join("");
 }
 
 function calc(){
@@ -156,23 +782,136 @@ function calc(){
 
 function renderSettle(){
   var el=$("settle");
-  if(!S.receipts.length){el.innerHTML='<div class="muted">Scan a receipt to get started.</div>';return}
+  if(!S.receipts.length){
+    $("txCount").textContent="0 transfers";
+    el.innerHTML='<div class="empty" style="padding:14px 8px">Add or scan a receipt to see who owes whom.</div>';
+    return;
+  }
   var noPayer=S.receipts.some(function(r){return !r.payer});
   var r=calc();
+  $("txCount").textContent=r.pays.length+" transfer"+(r.pays.length===1?"":"s");
   var h="";
-  if(r.pays.length){h+=r.pays.map(function(p){return '<div class="pay"><b>'+esc(pname(p.from))+'</b> pays <b>'+esc(pname(p.to))+'</b> '+eur(p.c)+'</div>'}).join("")}
-  else h+='<div class="pay">All settled</div>';
-  h+='<div style="margin-top:8px">'+S.people.map(function(p){var b=Math.round(r.bal[p.id]);
-    return '<div class="bal"><span>'+esc(p.name)+'</span><span class="muted">'+(b>0?'is owed '+eur(b):b<0?'owes '+eur(-b):'even')+'</span></div>'}).join("")+'</div>';
-  if(noPayer)h+='<div class="warn">Some receipts have no payer selected.</div>';
+  if(r.pays.length){
+    h+=r.pays.map(function(p){
+      return '<div class="transfer"><div class="transfer-who"><span class="avatar">'+esc(initials(pname(p.from)))+'</span><b>'+esc(pname(p.from))+'</b><span class="arrow-badge">pays</span><b>'+esc(pname(p.to))+'</b></div><div class="transfer-amt">'+fmtMoney(p.c)+'</div></div>';
+    }).join("");
+  } else {
+    h+='<div style="text-align:center;padding:10px 0;font-weight:700;color:var(--acc)">✓ Everyone is settled up</div>';
+  }
+  h+='<div class="bal-list">'+S.people.map(function(p){
+    var b=Math.round(r.bal[p.id]);
+    var cls=b>0?"pos":b<0?"neg":"";
+    var txt=b>0?"gets back "+fmtMoney(b):b<0?"owes "+fmtMoney(-b):"even";
+    return '<div class="bal-row"><span>'+esc(p.name)+'</span><span class="'+cls+'">'+txt+'</span></div>';
+  }).join("")+'</div>';
+  if(noPayer)h+='<div class="alert-pill">Select who paid on each receipt.</div>';
   el.innerHTML=h;
+}
+
+function renderHistory(){
+  var el=$("historyList");
+  var q=($("histSearch").value||"").trim().toLowerCase();
+  var list=S.history.filter(function(h){
+    if(!q)return true;
+    if((h.store||"").toLowerCase().indexOf(q)>-1)return true;
+    return (h.items||[]).some(function(it){return (it.name||"").toLowerCase().indexOf(q)>-1});
+  });
+  $("histCount").textContent=S.history.length+" saved";
+  if(!list.length){
+    el.innerHTML='<div class="card empty"><div class="empty-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><strong style="color:var(--ink)">'+(q?"No matching receipts":"No previous receipts yet")+'</strong><div style="font-size:13.5px;margin-top:4px">'+(q?"Try a different search term.":"Tap <b>Archive</b> on any receipt to save it here.")+'</div></div>';
+    return;
+  }
+  el.innerHTML=list.map(function(h,idx){
+    var total=(h.items||[]).reduce(function(a,it){return a+it.price},0);
+    var paidName=h.payerName||(h.payer?pname(h.payer):"Unknown");
+    return '<div class="card">'+
+      '<div class="hist-top">'+
+        '<div>'+
+          '<div class="hist-title">'+esc(h.store||("Archived Receipt "+(idx+1)))+'</div>'+
+          '<div class="hist-meta">Paid by <b>'+esc(paidName)+'</b>'+(h.archivedAt?' • '+esc(fmtDate(h.archivedAt)):'')+'</div>'+
+        '</div>'+
+        '<div class="hist-amt">'+fmtMoney(total)+'</div>'+
+      '</div>'+
+      '<div class="hist-items">'+
+        (h.items||[]).map(function(it){
+          var splitNames=(it.whoNames&&it.whoNames.length)?it.whoNames.join(", "):(it.who&&it.who.length?it.who.map(pname).join(", "):"Unassigned");
+          return '<div class="hist-line"><div><b>'+esc(it.name)+'</b><div class="hist-who">'+esc(splitNames)+'</div></div><div style="font-weight:700;font-variant-numeric:tabular-nums">'+fmtMoney(it.price)+'</div></div>';
+        }).join("")+
+      '</div>'+
+      '<div class="hist-actions">'+
+        '<button class="rcp-act save-h" data-resth="'+h.id+'">Restore to Active</button>'+
+        '<button class="rcp-act" data-delh="'+h.id+'">Delete</button>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+}
+
+function archiveReceiptById(id){
+  var idx=S.receipts.findIndex(function(x){return x.id===id});
+  if(idx===-1)return;
+  var r=S.receipts[idx];
+  var snap=JSON.parse(JSON.stringify(r));
+  if(!snap.createdAt)snap.createdAt=Date.now();
+  snap.archivedAt=Date.now();
+  snap.payerName=r.payer?pname(r.payer):"";
+  snap.items=(r.items||[]).map(function(it){
+    return Object.assign({},it,{whoNames:(it.who||[]).map(pname)});
+  });
+  S.history.unshift(snap);
+  S.receipts.splice(idx,1);
 }
 
 function addReceipt(store,items){
   var me=S.people[0];
-  S.receipts.unshift({id:uid(),store:store||"",payer:me?me.id:"",items:items.map(function(it){return {id:uid(),name:it.name,price:it.price,who:[]}})});
+  S.receipts.unshift({
+    id:uid(),
+    createdAt:Date.now(),
+    store:store||"",
+    payer:me?me.id:"",
+    items:items.map(function(it){return {id:uid(),name:it.name,price:it.price,who:[]}})
+  });
   save();render();
 }
+
+/* Built-in Quick Calculator */
+var calcCur="0",calcPrev="",calcOp="",calcResetNext=false;
+function updateCalc(){
+  $("calcVal").textContent=calcCur;
+  $("calcExpr").textContent=calcPrev+(calcOp?" "+calcOp:"");
+}
+function computeCalc(a,b,op){
+  var x=parseFloat(a),y=parseFloat(b);
+  if(!isFinite(x)||!isFinite(y))return "0";
+  var res=0;
+  if(op==="+")res=x+y;
+  else if(op==="-")res=x-y;
+  else if(op==="*")res=x*y;
+  else if(op==="/")res=y===0?0:x/y;
+  return String(Math.round(res*10000)/10000);
+}
+$("calcGrid").onclick=function(e){
+  var btn=e.target.closest("[data-c]");if(!btn)return;
+  var k=btn.dataset.c;
+  if(k==="C"){calcCur="0";calcPrev="";calcOp="";calcResetNext=false}
+  else if(k==="BS"){
+    if(calcResetNext){calcCur="0";calcResetNext=false}
+    else{calcCur=calcCur.length>1?calcCur.slice(0,-1):"0"}
+  }else if(k==="%"){
+    calcCur=String(Math.round((parseFloat(calcCur)||0)*100)/10000);
+  }else if(k==="+"||k==="-"||k==="*"||k==="/"){
+    if(calcOp&&!calcResetNext&&calcPrev!==""){calcCur=computeCalc(calcPrev,calcCur,calcOp)}
+    calcPrev=calcCur;calcOp=k;calcResetNext=true;
+  }else if(k==="="){
+    if(calcOp&&calcPrev!==""){calcCur=computeCalc(calcPrev,calcCur,calcOp);calcPrev="";calcOp="";calcResetNext=true}
+  }else if(k==="."){
+    if(calcResetNext){calcCur="0.";calcResetNext=false}
+    else if(calcCur.indexOf(".")===-1){calcCur+="."}
+  }else{
+    if(calcResetNext||calcCur==="0"){calcCur=k;calcResetNext=false}
+    else if(calcCur.length<12){calcCur+=k}
+  }
+  updateCalc();
+};
 
 /* Scanning with Gemini */
 function shrink(file){return new Promise(function(res,rej){
@@ -321,16 +1060,16 @@ async function callGemini(model,data){
 }
 
 async function scan(file){
-  var st=$("status"),btn=$("scan");
-  if(!CFG.key){st.textContent="Add your free Gemini API key in Settings below first.";$("apiKey").scrollIntoView({behavior:"smooth",block:"center"});$("file").value="";return}
-  btn.disabled=true;st.textContent="Reading receipt...";
+  var btn=$("scan");
+  if(!CFG.key){switchTab("settings");toast("Add your free Gemini API key in Settings first.",false);$("file").value="";return}
+  btn.disabled=true;toast("Scanning receipt...",true);
   try{
     var data=await b64(await shrink(file));
     var list=(CFG.model?[CFG.model]:[]).concat(MODELS.filter(function(m){return m!==CFG.model}));
     var normalized=null,lastErr=null;
     for(var k=0;k<list.length;k++){
       try{
-        st.textContent="Reading receipt ("+list[k]+")...";
+        toast("Reading receipt ("+list[k]+")...",true);
         var parsed=await callGemini(list[k],data);
         var candidate=normalizePayload(parsed);
         if(candidate.items.length){
@@ -349,20 +1088,51 @@ async function scan(file){
       if(lastErr&&lastErr.status&&(lastErr.status===401||lastErr.status===403||lastErr.status===429)){
         throw lastErr;
       }
-      st.textContent="Couldn’t find items ("+(lastErr?lastErr.message.slice(0,60):"no items")+"). Try a clearer photo.";
+      toast("Couldn’t find items ("+(lastErr?lastErr.message.slice(0,55):"no items")+"). Try a clearer photo.",false);
     }else{
       addReceipt(normalized.store,normalized.items);
-      st.textContent="Found "+normalized.items.length+" items. Tap names to assign them.";
+      toast("Added "+normalized.items.length+" items. Tap names to split!",false);
     }
   }catch(e){
     var m=e&&e.status;
-    st.textContent=m===429?"Free limit reached for now. Try again in a minute or later today.":
-      (m===400||m===403)&&/key|api_key/i.test(e&&e.message||"")?"Google says the API key is not valid. Check it in Settings.":
-      m===403?"Google refused the request. Check your API key in Settings.":
-      "Scan failed ("+(e&&e.message?e.message.slice(0,90):"error")+"). Try again or add items manually.";
+    toast(m===429?"Rate limit reached. Wait 1 minute and try again.":
+      (m===400||m===403)&&/key|api_key/i.test(e&&e.message||"")?"Invalid API key. Check your key in Settings.":
+      m===403?"Request refused. Verify your API key in Settings.":
+      "Scan failed ("+(e&&e.message?e.message.slice(0,80):"error")+").",false);
   }
   btn.disabled=false;$("file").value="";
 }
+
+/* Navigation & Theme Controls */
+function switchTab(name){
+  document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active")});
+  document.querySelectorAll(".tab[data-tab]").forEach(function(t){t.classList.toggle("active",t.dataset.tab===name)});
+  var target=$("view-"+name);if(target)target.classList.add("active");
+}
+document.querySelectorAll(".tab[data-tab]").forEach(function(t){
+  t.onclick=function(){switchTab(t.dataset.tab)};
+});
+document.querySelectorAll("[data-go]").forEach(function(b){
+  b.onclick=function(){switchTab(b.dataset.go)};
+});
+$("quickTheme").onclick=function(){
+  var isDark=document.documentElement.getAttribute("data-theme")==="dark"||
+    (!document.documentElement.getAttribute("data-theme")&&window.matchMedia("(prefers-color-scheme:dark)").matches);
+  CFG.theme=isDark?"light":"dark";
+  saveCfg();applyTheme();
+};
+$("themeSeg").onclick=function(e){
+  var b=e.target.closest("[data-theme-opt]");if(!b)return;
+  CFG.theme=b.dataset.themeOpt;saveCfg();applyTheme();
+};
+$("currSeg").onclick=function(e){
+  var b=e.target.closest("[data-curr]");if(!b)return;
+  CFG.curr=b.dataset.curr;saveCfg();render();
+};
+
+/* Month Navigation */
+$("prevMonth").onclick=function(){selectedMonthOffset--;renderMonthlyBreakdown()};
+$("nextMonth").onclick=function(){if(selectedMonthOffset<0){selectedMonthOffset++;renderMonthlyBreakdown()}};
 
 /* Events */
 $("scan").onclick=function(){$("file").click()};
@@ -373,15 +1143,44 @@ $("newName").onkeydown=function(e){if(e.key==="Enter")addPerson()};
 function addPerson(){var v=$("newName").value.trim();if(!v)return;S.people.push({id:uid(),name:v});$("newName").value="";save();render()}
 $("saveSet").onclick=function(){
   var k=$("apiKey").value.trim(),m=$("model").value.trim();
-  if(k)CFG.key=k;CFG.model=m;saveCfg();$("apiKey").value="";$("status").textContent="Settings saved.";render()};
-$("reset").onclick=function(){if(confirm("Clear all receipts and people?")){S={people:[{id:uid(),name:"Me"}],receipts:[]};save();render();$("status").textContent=""}};
+  if(k)CFG.key=k;CFG.model=m;saveCfg();$("apiKey").value="";toast("Settings saved.",false);render()};
+$("reset").onclick=function(){if(confirm("Clear all active receipts, history, and members?")){S={people:[{id:uid(),name:"Me"}],receipts:[],history:[]};save();render();toast("All data cleared.",false)}};
+$("histSearch").oninput=function(){renderHistory()};
+$("archiveAll").onclick=function(){
+  if(!S.receipts.length){toast("No active receipts to save.",false);return}
+  var ids=S.receipts.map(function(r){return r.id});
+  ids.forEach(archiveReceiptById);
+  save();render();
+  toast("Saved "+ids.length+" receipt"+(ids.length===1?"":"s")+" to History.",false);
+};
+$("copySummary").onclick=function(){
+  var r=calc();
+  var lines=["Splitter Summary:"];
+  if(r.pays.length){r.pays.forEach(function(p){lines.push("- "+pname(p.from)+" pays "+pname(p.to)+" "+fmtMoney(p.c))})}
+  else{lines.push("- All settled up!")}
+  var txt=lines.join("\n");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){toast("Summary copied to clipboard!",false)}).catch(function(){toast("Could not copy automatically.",false)});
+  }
+};
 
 document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-delp],[data-delr],[data-deli],[data-payer],[data-who],[data-all],[data-addi]");if(!t)return;
+  var t=e.target.closest("[data-delp],[data-delr],[data-archr],[data-resth],[data-delh],[data-deli],[data-payer],[data-who],[data-all],[data-addi]");if(!t)return;
   var rEl=t.closest("[data-r]"),r=rEl&&S.receipts.find(function(x){return x.id===rEl.dataset.r});
   var iEl=t.closest("[data-i]"),it=r&&iEl&&r.items.find(function(x){return x.id===iEl.dataset.i});
   if(t.dataset.delp){var id=t.dataset.delp;S.people=S.people.filter(function(p){return p.id!==id});
     S.receipts.forEach(function(r){if(r.payer===id)r.payer="";r.items.forEach(function(i){i.who=i.who.filter(function(w){return w!==id})})})}
+  else if(t.dataset.archr){archiveReceiptById(t.dataset.archr);toast("Receipt archived to History.",false)}
+  else if(t.dataset.resth){
+    var hIdx=S.history.findIndex(function(x){return x.id===t.dataset.resth});
+    if(hIdx>-1){
+      var restored=S.history.splice(hIdx,1)[0];
+      delete restored.archivedAt;
+      S.receipts.unshift(restored);
+      toast("Receipt restored to active tab.",false);
+    }
+  }
+  else if(t.dataset.delh){S.history=S.history.filter(function(x){return x.id!==t.dataset.delh})}
   else if(t.dataset.delr){S.receipts=S.receipts.filter(function(x){return x.id!==t.dataset.delr})}
   else if(t.dataset.deli&&r){r.items=r.items.filter(function(x){return x.id!==t.dataset.deli})}
   else if(t.dataset.payer&&r){r.payer=t.dataset.payer}
@@ -391,6 +1190,13 @@ document.addEventListener("click",function(e){
   save();render();
 });
 document.addEventListener("change",function(e){
+  var rf=e.target.dataset&&e.target.dataset.rf;
+  if(rf==="store"){
+    var rEl0=e.target.closest("[data-r]");
+    var r0=rEl0&&S.receipts.find(function(x){return x.id===rEl0.dataset.r});
+    if(r0){r0.store=e.target.value.trim();save();render()}
+    return;
+  }
   var f=e.target.dataset&&e.target.dataset.f;if(!f)return;
   var rEl=e.target.closest("[data-r]"),iEl=e.target.closest("[data-i]");if(!rEl||!iEl)return;
   var r=S.receipts.find(function(x){return x.id===rEl.dataset.r});var it=r&&r.items.find(function(x){return x.id===iEl.dataset.i});if(!it)return;
