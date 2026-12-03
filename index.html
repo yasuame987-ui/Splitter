@@ -73,7 +73,6 @@ html[data-theme="dark"]{
 html{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
 body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 
-/* Top App Bar */
 .topbar{
   position:sticky;top:0;z-index:20;
   background:var(--surface);
@@ -93,14 +92,26 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
 .icon-btn:active{transform:scale(0.94)}
 .dot-ind{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--warn);border:1.5px solid var(--surface)}
 
-/* Main Container */
 .wrap{max-width:540px;margin:0 auto;padding:16px 16px 0}
 
-/* Hero Summary Card */
 .hero{
   background:linear-gradient(145deg,#1f7a5a 0%,#175c43 100%);
-  color:#ffffff;border-radius:22px;padding:20px 18px;
+  color:#ffffff;border-radius:22px;padding:18px 18px 20px;
   box-shadow:var(--shadow);margin-bottom:18px;text-align:center;
+}
+.hero-switch{
+  display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;
+}
+.hero-user-btn{
+  border:1px solid rgba(255,255,255,0.26);
+  background:rgba(255,255,255,0.1);
+  color:rgba(255,255,255,0.88);
+  border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;
+  cursor:pointer;transition:all .14s;
+}
+.hero-user-btn.active{
+  background:#ffffff;color:#175c43;border-color:#ffffff;
+  box-shadow:0 2px 8px rgba(0,0,0,0.14);
 }
 .hero-label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;opacity:0.88}
 .hero-val{font-size:34px;font-weight:800;letter-spacing:-0.03em;margin:4px 0 6px;font-variant-numeric:tabular-nums}
@@ -125,7 +136,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
 }
 .btn-hero-sec:active{transform:scale(0.97)}
 
-/* Toast / Status Banner */
 .toast{
   display:none;align-items:center;justify-content:center;gap:10px;background:var(--surface);
   border:1px solid var(--line);border-left:4px solid var(--acc);
@@ -139,18 +149,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* Section Headers */
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
 .sec-title{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft)}
 .sec-count{font-size:12px;font-weight:700;color:var(--acc-soft-ink);background:var(--acc-soft);padding:2px 9px;border-radius:999px}
 
-/* Cards */
 .card{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
   padding:15px;margin-bottom:14px;box-shadow:var(--shadow-sm);
 }
 
-/* Monthly Breakdown */
 .month-nav{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
 .month-btn{
   border:1px solid var(--line);background:var(--bg);color:var(--ink);
@@ -167,7 +174,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
 .m-bar{height:100%;background:var(--acc);border-radius:999px;transition:width .25s ease}
 .m-sub{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-soft)}
 
-/* People Avatars & Chips */
 .people-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
 .person-pill{
   display:inline-flex;align-items:center;gap:7px;background:var(--acc-soft);
@@ -198,7 +204,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
   border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;
 }
 
-/* Receipt Cards */
 .rcp-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .rcp-store{
   font-size:16px;font-weight:700;color:var(--ink);border:0;background:transparent;
@@ -210,9 +215,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
   border-radius:10px;padding:5px 9px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;
 }
 .rcp-act.save-h{background:var(--acc-soft);border-color:transparent;color:var(--acc-soft-ink)}
-.payer-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.rcp-meta-bar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  padding:9px 0;border-bottom:1px dashed var(--line);
+}
+.date-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:10px;padding:4px 8px;font-size:12px;font-weight:600;
+}
+.date-inp{
+  border:0;background:transparent;color:var(--ink);font-family:inherit;
+  font-size:12px;font-weight:600;padding:0;outline:none;
+}
 .payer-lbl{font-size:12.5px;font-weight:600;color:var(--ink-soft)}
-.chip-group{display:flex;gap:6px;flex-wrap:wrap}
+.chip-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .chip{
   border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);
   border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;
@@ -220,8 +237,25 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
 }
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .chip.all-btn{background:var(--acc-soft);border-color:transparent;color:var(--acc-soft-ink)}
+.chip.qty-toggle{font-size:11.5px;padding:4px 9px;border-style:dashed}
 
-/* Line Items */
+.qty-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:999px;padding:3px 6px 3px 10px;font-size:13px;font-weight:600;
+}
+.qty-pill.active{
+  border-color:var(--acc);background:var(--acc-soft);color:var(--acc-soft-ink);
+}
+.qbtn{
+  border:0;background:var(--surface);color:var(--ink);
+  width:22px;height:22px;border-radius:50%;font-size:14px;font-weight:800;
+  display:grid;place-items:center;cursor:pointer;padding:0;line-height:1;
+  box-shadow:0 1px 3px rgba(0,0,0,0.08);
+}
+.qty-pill.active .qbtn.plus{background:var(--acc);color:var(--acc-ink)}
+.qnum{min-width:14px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+
 .item-row{padding:11px 0;border-bottom:1px solid var(--line)}
 .item-row:last-of-type{border-bottom:0}
 .item-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -253,7 +287,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
   text-align:center;
 }
 
-/* Settlement Transfers */
 .transfer{
   display:flex;align-items:center;justify-content:space-between;
   padding:12px 0;border-bottom:1px solid var(--line);
@@ -270,25 +303,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
 .pos{color:var(--acc);font-weight:700}
 .neg{color:var(--warn);font-weight:700}
 
-/* History Cards */
 .hist-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
 .hist-title{font-size:16px;font-weight:700;color:var(--ink)}
-.hist-meta{font-size:12px;color:var(--ink-soft);margin-top:2px}
+.hist-meta{font-size:12px;color:var(--ink-soft);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .hist-amt{font-size:17px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hist-items{background:var(--bg);border-radius:12px;padding:9px 11px;margin:8px 0;font-size:13px}
 .hist-line{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}
 .hist-line:last-child{border-bottom:0}
 .hist-who{font-size:11.5px;color:var(--ink-soft)}
-.hist-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.hist-actions{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:10px}
 
-/* Empty State */
 .empty{text-align:center;padding:28px 16px;color:var(--ink-soft)}
 .empty-ico{
   width:50px;height:50px;border-radius:16px;background:var(--acc-soft);color:var(--acc);
   display:grid;place-items:center;margin:0 auto 10px;
 }
 
-/* Bottom Tab Bar */
 .tabbar{
   position:fixed;bottom:0;left:0;right:0;z-index:25;
   background:var(--surface);border-top:1px solid var(--line);
@@ -302,7 +332,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
 }
 .tab.active{background:var(--acc-soft);color:var(--acc-soft-ink)}
 
-/* Settings & Tools */
 .seg-control{
   display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
   background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;
@@ -313,7 +342,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
 }
 .seg-btn.active{background:var(--acc);color:var(--acc-ink)}
 
-/* Calculator Widget */
 .calc-display{
   background:var(--bg);border:1px solid var(--line);border-radius:14px;
   padding:12px 14px;text-align:right;margin-bottom:10px;
@@ -342,14 +370,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
 
 <header class="topbar">
   <div class="topbar-inner">
-    <button class="icon-btn" id="quickTheme" aria-label="Toggle Theme" title="Switch Light/Dark Theme">
+    <button type="button" class="icon-btn" id="quickTheme" aria-label="Toggle Theme" title="Switch Light/Dark Theme">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
     </button>
     <div class="brand-center">
       <div class="brand-title"><span class="brand-dot"></span>Splitter</div>
       <div class="brand-sub" id="topMeta">1 member</div>
     </div>
-    <button class="icon-btn" data-go="settings" aria-label="Settings">
+    <button type="button" class="icon-btn" data-go="settings" aria-label="Settings">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
       <span class="dot-ind" id="keyDot" title="API key needed"></span>
     </button>
@@ -365,16 +393,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
   <!-- TAB 1: RECEIPTS & ACTIVE SPLIT -->
   <section class="view active" id="view-receipts">
     <div class="hero">
+      <div class="hero-switch" id="heroSwitch"></div>
       <div class="hero-label" id="heroLabel">Your Monthly Spend</div>
       <div class="hero-val" id="heroTotal">0,00 €</div>
       <div class="hero-pill" id="heroBadge">All settled • 0 receipts</div>
       <div class="hero-actions">
         <input type="file" id="file" accept="image/*" hidden>
-        <button class="btn-hero" id="scan">
+        <button type="button" class="btn-hero" id="scan">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           Scan Receipt
         </button>
-        <button class="btn-hero-sec" id="manual">+ Manual</button>
+        <button type="button" class="btn-hero-sec" id="manual">+ Manual</button>
       </div>
     </div>
 
@@ -386,7 +415,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
       <div class="people-row" id="people"></div>
       <div class="add-bar">
         <input type="text" class="inp" id="newName" placeholder="Add a person..." maxlength="24">
-        <button class="btn-acc" id="addPerson">Add</button>
+        <button type="button" class="btn-acc" id="addPerson">Add</button>
       </div>
     </div>
 
@@ -402,8 +431,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
     </div>
     <div class="card" id="settle"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-      <button class="btn-acc" id="copySummary" style="padding:12px;font-size:14px">Copy Summary</button>
-      <button class="btn-soft" id="archiveAll" style="padding:12px;font-size:14px">Save All to History</button>
+      <button type="button" class="btn-acc" id="copySummary" style="padding:12px;font-size:14px">Copy Summary</button>
+      <button type="button" class="btn-soft" id="archiveAll" style="padding:12px;font-size:14px">Save All to History</button>
     </div>
 
     <div class="sec-head">
@@ -412,9 +441,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
     </div>
     <div class="card">
       <div class="month-nav">
-        <button class="month-btn" id="prevMonth" aria-label="Previous month">‹</button>
-        <span class="month-lbl" id="monthLabel">November 2026</span>
-        <button class="month-btn" id="nextMonth" aria-label="Next month">›</button>
+        <button type="button" class="month-btn" id="prevMonth" aria-label="Previous month">‹</button>
+        <span class="month-lbl" id="monthLabel">December 2026</span>
+        <button type="button" class="month-btn" id="nextMonth" aria-label="Next month">›</button>
       </div>
       <div id="monthlyBreakdown"></div>
     </div>
@@ -440,18 +469,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
     <div class="card">
       <label class="field-lbl" style="margin-top:0">Theme Mode</label>
       <div class="seg-control" id="themeSeg">
-        <button class="seg-btn" data-theme-opt="auto">Auto</button>
-        <button class="seg-btn" data-theme-opt="light">Light</button>
-        <button class="seg-btn" data-theme-opt="dark">Dark</button>
+        <button type="button" class="seg-btn" data-theme-opt="auto">Auto</button>
+        <button type="button" class="seg-btn" data-theme-opt="light">Light</button>
+        <button type="button" class="seg-btn" data-theme-opt="dark">Dark</button>
       </div>
 
       <label class="field-lbl">Currency Symbol</label>
       <div class="seg-control" style="grid-template-columns:repeat(5,1fr)" id="currSeg">
-        <button class="seg-btn" data-curr="€">€ EUR</button>
-        <button class="seg-btn" data-curr="$">$ USD</button>
-        <button class="seg-btn" data-curr="£">£ GBP</button>
-        <button class="seg-btn" data-curr="Kč">Kč CZK</button>
-        <button class="seg-btn" data-curr="zł">zł PLN</button>
+        <button type="button" class="seg-btn" data-curr="€">€ EUR</button>
+        <button type="button" class="seg-btn" data-curr="$">$ USD</button>
+        <button type="button" class="seg-btn" data-curr="£">£ GBP</button>
+        <button type="button" class="seg-btn" data-curr="Kč">Kč CZK</button>
+        <button type="button" class="seg-btn" data-curr="zł">zł PLN</button>
       </div>
     </div>
 
@@ -465,25 +494,25 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
         <div class="calc-val" id="calcVal">0</div>
       </div>
       <div class="calc-grid" id="calcGrid">
-        <button class="cbtn op" data-c="C">C</button>
-        <button class="cbtn op" data-c="BS">⌫</button>
-        <button class="cbtn op" data-c="%">%</button>
-        <button class="cbtn op" data-c="/">÷</button>
-        <button class="cbtn" data-c="7">7</button>
-        <button class="cbtn" data-c="8">8</button>
-        <button class="cbtn" data-c="9">9</button>
-        <button class="cbtn op" data-c="*">×</button>
-        <button class="cbtn" data-c="4">4</button>
-        <button class="cbtn" data-c="5">5</button>
-        <button class="cbtn" data-c="6">6</button>
-        <button class="cbtn op" data-c="-">−</button>
-        <button class="cbtn" data-c="1">1</button>
-        <button class="cbtn" data-c="2">2</button>
-        <button class="cbtn" data-c="3">3</button>
-        <button class="cbtn op" data-c="+">+</button>
-        <button class="cbtn" data-c="0" style="grid-column:span 2">0</button>
-        <button class="cbtn" data-c=".">.</button>
-        <button class="cbtn eq" data-c="=">=</button>
+        <button type="button" class="cbtn op" data-c="C">C</button>
+        <button type="button" class="cbtn op" data-c="BS">⌫</button>
+        <button type="button" class="cbtn op" data-c="%">%</button>
+        <button type="button" class="cbtn op" data-c="/">÷</button>
+        <button type="button" class="cbtn" data-c="7">7</button>
+        <button type="button" class="cbtn" data-c="8">8</button>
+        <button type="button" class="cbtn" data-c="9">9</button>
+        <button type="button" class="cbtn op" data-c="*">×</button>
+        <button type="button" class="cbtn" data-c="4">4</button>
+        <button type="button" class="cbtn" data-c="5">5</button>
+        <button type="button" class="cbtn" data-c="6">6</button>
+        <button type="button" class="cbtn op" data-c="-">−</button>
+        <button type="button" class="cbtn" data-c="1">1</button>
+        <button type="button" class="cbtn" data-c="2">2</button>
+        <button type="button" class="cbtn" data-c="3">3</button>
+        <button type="button" class="cbtn op" data-c="+">+</button>
+        <button type="button" class="cbtn" data-c="0" style="grid-column:span 2">0</button>
+        <button type="button" class="cbtn" data-c=".">.</button>
+        <button type="button" class="cbtn eq" data-c="=">=</button>
       </div>
     </div>
 
@@ -499,8 +528,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
       <input type="text" class="inp" id="model" placeholder="gemini-3.5-flash-lite" autocapitalize="off" autocorrect="off">
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
-        <button class="btn-acc" id="saveSet" style="padding:11px">Save Key</button>
-        <button class="btn-soft" id="reset">Reset All Data</button>
+        <button type="button" class="btn-acc" id="saveSet" style="padding:11px">Save Key</button>
+        <button type="button" class="btn-soft" id="reset">Reset All Data</button>
       </div>
       <p class="hint">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Stored locally on this device only.</p>
     </div>
@@ -510,15 +539,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
 <!-- Bottom Tab Bar -->
 <nav class="tabbar" aria-label="Primary">
   <div class="tabbar-inner">
-    <button class="tab active" data-tab="receipts">
+    <button type="button" class="tab active" data-tab="receipts">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 12h6"/></svg>
       Receipts
     </button>
-    <button class="tab" data-tab="history">
+    <button type="button" class="tab" data-tab="history">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       History
     </button>
-    <button class="tab" data-tab="settings">
+    <button type="button" class="tab" data-tab="settings">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
       Settings
     </button>
@@ -531,7 +560,8 @@ var S={people:[],receipts:[],history:[]};
 var KEY="receiptSplitter.v1",SKEY="receiptSplitter.settings";
 var CFG={key:"",model:"",theme:"auto",curr:"€"};
 var MODELS=["gemini-3.5-flash-lite","gemini-3.6-flash","gemini-3.8-flash","gemini-3.1-flash-lite"];
-var selectedMonthOffset=0; // 0 = current month, -1 = previous month, etc.
+var selectedMonthOffset=0;
+var heroUserId="";
 
 function uid(){return Math.random().toString(36).slice(2,9)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -544,8 +574,24 @@ function fmtMoney(c){
 function fmtDate(ts){
   if(!ts)return "";
   try{
-    return new Date(ts).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    return new Date(ts).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
   }catch(e){return ""}
+}
+function toDateInputVal(ts){
+  var d=ts?new Date(ts):new Date();
+  if(isNaN(d.getTime()))d=new Date();
+  var y=d.getFullYear();
+  var m=String(d.getMonth()+1).padStart(2,"0");
+  var day=String(d.getDate()).padStart(2,"0");
+  return y+"-"+m+"-"+day;
+}
+function fromDateInputVal(val,fallbackTs){
+  if(!val)return fallbackTs||Date.now();
+  var parts=String(val).split("-");
+  if(parts.length!==3)return fallbackTs||Date.now();
+  var y=parseInt(parts[0],10),m=parseInt(parts[1],10)-1,day=parseInt(parts[2],10);
+  var d=new Date(y,m,day,12,0,0,0);
+  return isNaN(d.getTime())?(fallbackTs||Date.now()):d.getTime();
 }
 function getTargetMonth(offset){
   var now=new Date();
@@ -581,6 +627,39 @@ function applyTheme(){
     b.classList.toggle("active",b.dataset.curr===(CFG.curr||"€"));
   });
 }
+
+function getItemShares(it,validIdsSet){
+  var out=[];
+  var totalUnits=0;
+  if(it.qtyMode&&it.shares&&typeof it.shares==="object"){
+    Object.keys(it.shares).forEach(function(pid){
+      if(validIdsSet&&!validIdsSet[pid])return;
+      var q=Number(it.shares[pid])||0;
+      if(q>0){
+        out.push({id:pid,units:q});
+        totalUnits+=q;
+      }
+    });
+  }else{
+    var w=Array.isArray(it.who)?it.who:[];
+    w.forEach(function(pid){
+      if(validIdsSet&&!validIdsSet[pid])return;
+      out.push({id:pid,units:1});
+      totalUnits+=1;
+    });
+  }
+  return {entries:out,totalUnits:totalUnits};
+}
+
+function detectInitialQty(name){
+  var m=String(name||"").match(/^\s*(\d+)\s*[x×\*]\s+/i);
+  if(m){
+    var n=parseInt(m[1],10);
+    if(n>1&&n<=99)return n;
+  }
+  return 0;
+}
+
 function load(){
   try{
     var d=JSON.parse(localStorage.getItem(KEY)||"null");
@@ -592,12 +671,14 @@ function load(){
   }catch(e){}
   try{var c=JSON.parse(localStorage.getItem(SKEY)||"null");if(c)CFG=Object.assign({key:"",model:"",theme:"auto",curr:"€"},c)}catch(e){}
   if(!S.people.length){S.people=[{id:uid(),name:"Me"}]}
+  if(!heroUserId||!S.people.some(function(p){return p.id===heroUserId})){
+    heroUserId=S.people[0].id;
+  }
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function saveCfg(){try{localStorage.setItem(SKEY,JSON.stringify(CFG))}catch(e){}}
 function pname(id){var p=S.people.find(function(x){return x.id===id});return p?p.name:"?"}
 
-/* Compute exact monthly consumption share + paid upfront per person */
 function calcMonthlyStats(targetDate){
   var stats={};
   var order=[];
@@ -608,10 +689,10 @@ function calcMonthlyStats(targetDate){
 
   var allReceipts=[];
   S.receipts.forEach(function(r){
-    allReceipts.push({receipt:r,ts:r.createdAt||Date.now(),isHistory:false});
+    allReceipts.push({receipt:r,ts:r.createdAt||Date.now()});
   });
   S.history.forEach(function(h){
-    allReceipts.push({receipt:h,ts:h.createdAt||h.archivedAt||Date.now(),isHistory:true});
+    allReceipts.push({receipt:h,ts:h.createdAt||h.archivedAt||Date.now()});
   });
 
   var monthReceiptCount=0;
@@ -628,18 +709,16 @@ function calcMonthlyStats(targetDate){
       stats[r.payer].paid+=rTotal;
     }
     (r.items||[]).forEach(function(it){
-      var whoList=Array.isArray(it.who)?it.who:[];
-      if(!whoList.length)return;
-      // Exact fractional split: if 2 people are selected (e.g., tapping Everyone in a 2-person group),
-      // each person gets exactly item.price / 2 (half). For N people, item.price / N.
-      var share=it.price/whoList.length;
-      whoList.forEach(function(pid,idx){
+      var sh=getItemShares(it,null);
+      if(!sh.totalUnits)return;
+      sh.entries.forEach(function(ent,idx){
+        var pid=ent.id;
         if(!stats[pid]){
           var fallbackName=(it.whoNames&&it.whoNames[idx])||pname(pid);
           stats[pid]={id:pid,name:fallbackName,consumed:0,paid:0};
           order.push(pid);
         }
-        stats[pid].consumed+=share;
+        stats[pid].consumed+=it.price*(ent.units/sh.totalUnits);
       });
     });
   });
@@ -651,18 +730,31 @@ function calcMonthlyStats(targetDate){
 
 function render(){
   applyTheme();
+  if(!S.people.some(function(p){return p.id===heroUserId})){
+    heroUserId=S.people[0]?S.people[0].id:"";
+  }
+
   var nowMonth=getTargetMonth(0);
   var curMonthStats=calcMonthlyStats(nowMonth);
-  var me=S.people[0];
-  var meSpend=me&&curMonthStats.byId[me.id]?curMonthStats.byId[me.id].consumed:0;
+  var focusUser=S.people.find(function(p){return p.id===heroUserId})||S.people[0];
+  var focusSpend=focusUser&&curMonthStats.byId[focusUser.id]?curMonthStats.byId[focusUser.id].consumed:0;
   var monthShort=nowMonth.toLocaleDateString(undefined,{month:"short"});
 
-  $("heroLabel").textContent=(me?me.name:"Your")+" • "+monthShort+" Spend";
-  $("heroTotal").textContent=fmtMoney(meSpend);
+  if(S.people.length>1){
+    $("heroSwitch").style.display="flex";
+    $("heroSwitch").innerHTML=S.people.map(function(p){
+      return '<button type="button" class="hero-user-btn'+(p.id===focusUser.id?' active':'')+'" data-herouser="'+p.id+'">'+esc(p.name)+'</button>';
+    }).join("");
+  }else{
+    $("heroSwitch").style.display="none";
+    $("heroSwitch").innerHTML="";
+  }
 
-  // Smart status pill (Option A)
+  $("heroLabel").textContent=(focusUser?focusUser.name:"Your")+" • "+monthShort+" Spend";
+  $("heroTotal").textContent=fmtMoney(focusSpend);
+
   var totalUnassigned=S.receipts.reduce(function(sum,r){
-    return sum+r.items.filter(function(it){return !it.who.length}).length;
+    return sum+r.items.filter(function(it){return getItemShares(it,null).totalUnits===0}).length;
   },0);
   var pillEl=$("heroBadge");
   pillEl.classList.remove("warn");
@@ -671,11 +763,13 @@ function render(){
     pillEl.classList.add("warn");
   }else{
     var activeCalc=calc();
-    var myNet=me?Math.round(activeCalc.bal[me.id]||0):0;
-    if(myNet>0){
-      pillEl.textContent="You get back "+fmtMoney(myNet);
-    }else if(myNet<0){
-      pillEl.textContent="You owe "+fmtMoney(-myNet);
+    var userNet=focusUser?Math.round(activeCalc.bal[focusUser.id]||0):0;
+    var isPrimary=focusUser&&S.people[0]&&focusUser.id===S.people[0].id;
+    var subj=isPrimary?"You":(focusUser?focusUser.name:"You");
+    if(userNet>0){
+      pillEl.textContent=subj+(isPrimary?" get back ":" gets back ")+fmtMoney(userNet);
+    }else if(userNet<0){
+      pillEl.textContent=subj+(isPrimary?" owe ":" owes ")+fmtMoney(-userNet);
       pillEl.classList.add("warn");
     }else{
       pillEl.textContent="All settled • "+curMonthStats.receiptCount+" receipt"+(curMonthStats.receiptCount===1?"":"s")+" this month";
@@ -689,35 +783,58 @@ function render(){
 
   $("people").innerHTML=S.people.map(function(p){
     return '<span class="person-pill"><span class="avatar">'+esc(initials(p.name))+'</span>'+esc(p.name)+
-      (S.people.length>1?'<button class="del-x" data-delp="'+p.id+'" aria-label="Remove">✕</button>':'')+'</span>';
+      (S.people.length>1?'<button type="button" class="del-x" data-delp="'+p.id+'" aria-label="Remove">✕</button>':'')+'</span>';
   }).join("");
 
   if(!S.receipts.length){
     $("receipts").innerHTML='<div class="card empty"><div class="empty-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 12h5"/></svg></div><strong style="color:var(--ink)">No active receipts</strong><div style="font-size:13.5px;margin-top:4px">Tap <b>Scan Receipt</b> above or check <b>History</b> for saved bills.</div></div>';
   } else {
     $("receipts").innerHTML=S.receipts.map(function(r,ri){
-      var unassigned=r.items.filter(function(it){return !it.who.length}).length;
+      var unassigned=r.items.filter(function(it){return getItemShares(it,null).totalUnits===0}).length;
       var total=r.items.reduce(function(a,it){return a+it.price},0);
       var allSelectedBtn=S.people.length===2?"Both (50/50)":"Everyone";
       return '<div class="card" data-r="'+r.id+'">'+
         '<div class="rcp-head">'+
           '<input type="text" class="rcp-store" data-rf="store" value="'+esc(r.store||("Receipt "+(ri+1)))+'" aria-label="Store name">'+
-          '<button class="rcp-act save-h" data-archr="'+r.id+'" title="Move to History">Archive</button>'+
-          '<button class="rcp-act" data-delr="'+r.id+'">Delete</button>'+
+          '<button type="button" class="rcp-act save-h" data-archr="'+r.id+'" title="Move to History">Archive</button>'+
+          '<button type="button" class="rcp-act" data-delr="'+r.id+'">Delete</button>'+
         '</div>'+
-        '<div class="payer-bar"><span class="payer-lbl">Paid by</span><div class="chip-group">'+
-        S.people.map(function(p){return '<button class="chip'+(r.payer===p.id?' on':'')+'" data-payer="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+
-        '</div></div>'+
+        '<div class="rcp-meta-bar">'+
+          '<div class="chip-group"><span class="payer-lbl">Paid by</span>'+
+          S.people.map(function(p){return '<button type="button" class="chip'+(r.payer===p.id?' on':'')+'" data-payer="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+
+          '</div>'+
+          '<label class="date-pill" title="Receipt date"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><input type="date" class="date-inp" data-rf="date" value="'+toDateInputVal(r.createdAt)+'"></label>'+
+        '</div>'+
         r.items.map(function(it){
-          var isAllOn=it.who.length===S.people.length&&S.people.length>1;
+          var isQty=!!it.qtyMode;
+          var shares=it.shares||{};
+          var isAllOn=!isQty&&it.who.length===S.people.length&&S.people.length>1;
+          var controlsHtml="";
+          if(isQty){
+            controlsHtml=S.people.map(function(p){
+              var q=Number(shares[p.id])||0;
+              return '<span class="qty-pill'+(q>0?' active':'')+'">'+
+                '<span>'+esc(p.name)+'</span>'+
+                '<button type="button" class="qbtn" data-qdec="'+p.id+'" aria-label="Decrease">−</button>'+
+                '<span class="qnum">'+q+'</span>'+
+                '<button type="button" class="qbtn plus" data-qinc="'+p.id+'" aria-label="Increase">+</button>'+
+              '</span>';
+            }).join("");
+          }else{
+            controlsHtml=S.people.map(function(p){
+              return '<button type="button" class="chip'+(it.who.indexOf(p.id)>-1?' on':'')+'" data-who="'+p.id+'">'+esc(p.name)+'</button>';
+            }).join("")+
+            (S.people.length>1?'<button type="button" class="chip all-btn'+(isAllOn?' on':'')+'" data-all="1">'+allSelectedBtn+'</button>':'');
+          }
+          var modeBtn=S.people.length>1?'<button type="button" class="chip qty-toggle'+(isQty?' on':'')+'" data-qmode="1" title="Split by item quantity (e.g. 2 vs 1)">'+(isQty?'1/N Split':'By Qty')+'</button>':'';
           return '<div class="item-row" data-i="'+it.id+'"><div class="item-top">'+
             '<input type="text" class="item-nm" data-f="name" value="'+esc(it.name)+'" aria-label="Item name">'+
             '<input type="number" inputmode="decimal" step="0.01" class="item-pr" data-f="price" value="'+(it.price/100).toFixed(2)+'" aria-label="Price">'+
-            '<button class="item-rm" data-deli="'+it.id+'" aria-label="Delete item">✕</button></div>'+
-            '<div class="chip-group">'+S.people.map(function(p){return '<button class="chip'+(it.who.indexOf(p.id)>-1?' on':'')+'" data-who="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+
-            (S.people.length>1?'<button class="chip all-btn'+(isAllOn?' on':'')+'" data-all="1">'+allSelectedBtn+'</button>':'')+'</div></div>'}).join("")+
-        '<div class="rcp-foot"><button class="btn-ghost" data-addi="1">+ Add item</button><span class="rcp-total">'+fmtMoney(total)+'</span></div>'+
-        (unassigned?'<div class="alert-pill">'+unassigned+' unassigned item'+(unassigned>1?'s':'')+' — tap names above</div>':'')+
+            '<button type="button" class="item-rm" data-deli="'+it.id+'" aria-label="Delete item">✕</button></div>'+
+            '<div class="chip-group">'+controlsHtml+modeBtn+'</div></div>';
+        }).join("")+
+        '<div class="rcp-foot"><button type="button" class="btn-ghost" data-addi="1">+ Add item</button><span class="rcp-total">'+fmtMoney(total)+'</span></div>'+
+        (unassigned?'<div class="alert-pill">'+unassigned+' unassigned item'+(unassigned>1?'s':'')+' — tap names or quantities above</div>':'')+
         '</div>';
     }).join("");
   }
@@ -756,14 +873,18 @@ function renderMonthlyBreakdown(){
 }
 
 function calc(){
-  var bal={};S.people.forEach(function(p){bal[p.id]=0});
+  var bal={};
+  var validSet={};
+  S.people.forEach(function(p){bal[p.id]=0;validSet[p.id]=true});
   S.receipts.forEach(function(r){
     if(!r.payer||bal[r.payer]===undefined)return;
     r.items.forEach(function(it){
-      var w=it.who.filter(function(id){return bal[id]!==undefined});
-      if(!w.length)return;
+      var sh=getItemShares(it,validSet);
+      if(!sh.totalUnits)return;
       bal[r.payer]+=it.price;
-      w.forEach(function(id){bal[id]-=it.price/w.length});
+      sh.entries.forEach(function(ent){
+        bal[ent.id]-=it.price*(ent.units/sh.totalUnits);
+      });
     });
   });
   var cr=[],db=[];
@@ -808,6 +929,23 @@ function renderSettle(){
   el.innerHTML=h;
 }
 
+function formatSplitLabel(it){
+  if(it.qtyMode&&it.shares){
+    var parts=[];
+    Object.keys(it.shares).forEach(function(pid){
+      var q=Number(it.shares[pid])||0;
+      if(q>0){
+        var nm=(it.shareNames&&it.shareNames[pid])||pname(pid);
+        parts.push(nm+" ×"+q);
+      }
+    });
+    return parts.length?parts.join(", "):"Unassigned";
+  }
+  if(it.whoNames&&it.whoNames.length)return it.whoNames.join(", ");
+  if(it.who&&it.who.length)return it.who.map(pname).join(", ");
+  return "Unassigned";
+}
+
 function renderHistory(){
   var el=$("historyList");
   var q=($("histSearch").value||"").trim().toLowerCase();
@@ -824,23 +962,26 @@ function renderHistory(){
   el.innerHTML=list.map(function(h,idx){
     var total=(h.items||[]).reduce(function(a,it){return a+it.price},0);
     var paidName=h.payerName||(h.payer?pname(h.payer):"Unknown");
-    return '<div class="card">'+
+    var rDate=h.createdAt||h.archivedAt||Date.now();
+    return '<div class="card" data-h="'+h.id+'">'+
       '<div class="hist-top">'+
         '<div>'+
           '<div class="hist-title">'+esc(h.store||("Archived Receipt "+(idx+1)))+'</div>'+
-          '<div class="hist-meta">Paid by <b>'+esc(paidName)+'</b>'+(h.archivedAt?' • '+esc(fmtDate(h.archivedAt)):'')+'</div>'+
+          '<div class="hist-meta"><span>Paid by <b>'+esc(paidName)+'</b></span></div>'+
         '</div>'+
         '<div class="hist-amt">'+fmtMoney(total)+'</div>'+
       '</div>'+
       '<div class="hist-items">'+
         (h.items||[]).map(function(it){
-          var splitNames=(it.whoNames&&it.whoNames.length)?it.whoNames.join(", "):(it.who&&it.who.length?it.who.map(pname).join(", "):"Unassigned");
-          return '<div class="hist-line"><div><b>'+esc(it.name)+'</b><div class="hist-who">'+esc(splitNames)+'</div></div><div style="font-weight:700;font-variant-numeric:tabular-nums">'+fmtMoney(it.price)+'</div></div>';
+          return '<div class="hist-line"><div><b>'+esc(it.name)+'</b><div class="hist-who">'+esc(formatSplitLabel(it))+'</div></div><div style="font-weight:700;font-variant-numeric:tabular-nums">'+fmtMoney(it.price)+'</div></div>';
         }).join("")+
       '</div>'+
       '<div class="hist-actions">'+
-        '<button class="rcp-act save-h" data-resth="'+h.id+'">Restore to Active</button>'+
-        '<button class="rcp-act" data-delh="'+h.id+'">Delete</button>'+
+        '<label class="date-pill" title="Change receipt date / month"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><input type="date" class="date-inp" data-hdate="'+h.id+'" value="'+toDateInputVal(rDate)+'"></label>'+
+        '<div style="display:flex;gap:6px">'+
+          '<button type="button" class="rcp-act save-h" data-resth="'+h.id+'">Restore</button>'+
+          '<button type="button" class="rcp-act" data-delh="'+h.id+'">Delete</button>'+
+        '</div>'+
       '</div>'+
     '</div>';
   }).join("");
@@ -855,7 +996,14 @@ function archiveReceiptById(id){
   snap.archivedAt=Date.now();
   snap.payerName=r.payer?pname(r.payer):"";
   snap.items=(r.items||[]).map(function(it){
-    return Object.assign({},it,{whoNames:(it.who||[]).map(pname)});
+    var shareNames={};
+    if(it.shares){
+      Object.keys(it.shares).forEach(function(pid){shareNames[pid]=pname(pid)});
+    }
+    return Object.assign({},it,{
+      whoNames:(it.who||[]).map(pname),
+      shareNames:shareNames
+    });
   });
   S.history.unshift(snap);
   S.receipts.splice(idx,1);
@@ -868,12 +1016,21 @@ function addReceipt(store,items){
     createdAt:Date.now(),
     store:store||"",
     payer:me?me.id:"",
-    items:items.map(function(it){return {id:uid(),name:it.name,price:it.price,who:[]}})
+    items:items.map(function(it){
+      var dQty=detectInitialQty(it.name);
+      return {
+        id:uid(),
+        name:it.name,
+        price:it.price,
+        who:[],
+        qtyMode:dQty>1,
+        shares:{}
+      };
+    })
   });
   save();render();
 }
 
-/* Built-in Quick Calculator */
 var calcCur="0",calcPrev="",calcOp="",calcResetNext=false;
 function updateCalc(){
   $("calcVal").textContent=calcCur;
@@ -913,7 +1070,6 @@ $("calcGrid").onclick=function(e){
   updateCalc();
 };
 
-/* Scanning with Gemini */
 function shrink(file){return new Promise(function(res,rej){
   var img=new Image(),url=URL.createObjectURL(file);
   img.onload=function(){
@@ -947,7 +1103,7 @@ var PROMPT="Read this receipt image carefully and extract all purchased line ite
  'Return valid JSON with this exact shape: {"store":"store name or empty string","items":[{"name":"item name","price":1.99}]}. '+
  "Rules: "+
  "1) Each item in items must have a non-empty name and a numeric price in currency units (use a dot for decimals, e.g. 1.99). "+
- "2) If a quantity > 1 is shown on a single line, price should be the total for that line (or unit price if total is not shown). "+
+ "2) If a quantity > 1 is shown on a single line (e.g. 3 x Eggs), include the quantity prefix in name (like '3x Eggs') and set price to the line total. "+
  "3) Include item discounts/deposits as negative numbers if clearly shown on their own line. "+
  "4) Exclude subtotal, total, tax/VAT, payment method, card last digits, loyalty points, and change. "+
  "5) Keep item names in the receipt's language.";
@@ -1091,7 +1247,7 @@ async function scan(file){
       toast("Couldn’t find items ("+(lastErr?lastErr.message.slice(0,55):"no items")+"). Try a clearer photo.",false);
     }else{
       addReceipt(normalized.store,normalized.items);
-      toast("Added "+normalized.items.length+" items. Tap names to split!",false);
+      toast("Added "+normalized.items.length+" items. Tap names or quantities to split!",false);
     }
   }catch(e){
     var m=e&&e.status;
@@ -1103,7 +1259,6 @@ async function scan(file){
   btn.disabled=false;$("file").value="";
 }
 
-/* Navigation & Theme Controls */
 function switchTab(name){
   document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active")});
   document.querySelectorAll(".tab[data-tab]").forEach(function(t){t.classList.toggle("active",t.dataset.tab===name)});
@@ -1130,11 +1285,9 @@ $("currSeg").onclick=function(e){
   CFG.curr=b.dataset.curr;saveCfg();render();
 };
 
-/* Month Navigation */
 $("prevMonth").onclick=function(){selectedMonthOffset--;renderMonthlyBreakdown()};
 $("nextMonth").onclick=function(){if(selectedMonthOffset<0){selectedMonthOffset++;renderMonthlyBreakdown()}};
 
-/* Events */
 $("scan").onclick=function(){$("file").click()};
 $("file").onchange=function(e){var f=e.target.files&&e.target.files[0];if(f)scan(f)};
 $("manual").onclick=function(){addReceipt("",[{name:"Item",price:0}])};
@@ -1144,7 +1297,7 @@ function addPerson(){var v=$("newName").value.trim();if(!v)return;S.people.push(
 $("saveSet").onclick=function(){
   var k=$("apiKey").value.trim(),m=$("model").value.trim();
   if(k)CFG.key=k;CFG.model=m;saveCfg();$("apiKey").value="";toast("Settings saved.",false);render()};
-$("reset").onclick=function(){if(confirm("Clear all active receipts, history, and members?")){S={people:[{id:uid(),name:"Me"}],receipts:[],history:[]};save();render();toast("All data cleared.",false)}};
+$("reset").onclick=function(){if(confirm("Clear all active receipts, history, and members?")){var mId=uid();S={people:[{id:mId,name:"Me"}],receipts:[],history:[]};heroUserId=mId;save();render();toast("All data cleared.",false)}};
 $("histSearch").oninput=function(){renderHistory()};
 $("archiveAll").onclick=function(){
   if(!S.receipts.length){toast("No active receipts to save.",false);return}
@@ -1165,11 +1318,26 @@ $("copySummary").onclick=function(){
 };
 
 document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-delp],[data-delr],[data-archr],[data-resth],[data-delh],[data-deli],[data-payer],[data-who],[data-all],[data-addi]");if(!t)return;
+  var t=e.target.closest("[data-herouser],[data-delp],[data-delr],[data-archr],[data-resth],[data-delh],[data-deli],[data-payer],[data-who],[data-all],[data-addi],[data-qmode],[data-qinc],[data-qdec]");if(!t)return;
+  if(t.dataset.herouser){
+    heroUserId=t.dataset.herouser;
+    render();
+    return;
+  }
   var rEl=t.closest("[data-r]"),r=rEl&&S.receipts.find(function(x){return x.id===rEl.dataset.r});
   var iEl=t.closest("[data-i]"),it=r&&iEl&&r.items.find(function(x){return x.id===iEl.dataset.i});
-  if(t.dataset.delp){var id=t.dataset.delp;S.people=S.people.filter(function(p){return p.id!==id});
-    S.receipts.forEach(function(r){if(r.payer===id)r.payer="";r.items.forEach(function(i){i.who=i.who.filter(function(w){return w!==id})})})}
+  if(t.dataset.delp){
+    var id=t.dataset.delp;
+    S.people=S.people.filter(function(p){return p.id!==id});
+    if(heroUserId===id)heroUserId=S.people[0]?S.people[0].id:"";
+    S.receipts.forEach(function(r){
+      if(r.payer===id)r.payer="";
+      r.items.forEach(function(i){
+        i.who=i.who.filter(function(w){return w!==id});
+        if(i.shares&&i.shares[id]!==undefined)delete i.shares[id];
+      });
+    });
+  }
   else if(t.dataset.archr){archiveReceiptById(t.dataset.archr);toast("Receipt archived to History.",false)}
   else if(t.dataset.resth){
     var hIdx=S.history.findIndex(function(x){return x.id===t.dataset.resth});
@@ -1186,10 +1354,48 @@ document.addEventListener("click",function(e){
   else if(t.dataset.payer&&r){r.payer=t.dataset.payer}
   else if(t.dataset.who&&it){var k=it.who.indexOf(t.dataset.who);if(k>-1)it.who.splice(k,1);else it.who.push(t.dataset.who)}
   else if(t.dataset.all&&it){it.who=it.who.length===S.people.length?[]:S.people.map(function(p){return p.id})}
-  else if(t.dataset.addi&&r){r.items.push({id:uid(),name:"Item",price:0,who:[]})}
+  else if(t.dataset.qmode&&it){
+    it.qtyMode=!it.qtyMode;
+    if(it.qtyMode){
+      if(!it.shares)it.shares={};
+      if(Object.keys(it.shares).length===0&&it.who&&it.who.length){
+        it.who.forEach(function(pid){it.shares[pid]=1});
+      }
+    }else{
+      if(it.shares){
+        it.who=Object.keys(it.shares).filter(function(pid){return (Number(it.shares[pid])||0)>0});
+      }
+    }
+  }
+  else if(t.dataset.qinc&&it){
+    if(!it.shares)it.shares={};
+    var pidInc=t.dataset.qinc;
+    it.shares[pidInc]=(Number(it.shares[pidInc])||0)+1;
+  }
+  else if(t.dataset.qdec&&it){
+    if(!it.shares)it.shares={};
+    var pidDec=t.dataset.qdec;
+    var curQ=Number(it.shares[pidDec])||0;
+    if(curQ>1)it.shares[pidDec]=curQ-1;
+    else delete it.shares[pidDec];
+  }
+  else if(t.dataset.addi&&r){r.items.push({id:uid(),name:"Item",price:0,who:[],qtyMode:false,shares:{}})}
   save();render();
 });
 document.addEventListener("change",function(e){
+  if(e.target.dataset&&e.target.dataset.hdate){
+    var hid=e.target.dataset.hdate;
+    var hItem=S.history.find(function(x){return x.id===hid});
+    if(hItem){
+      var oldTs=hItem.createdAt||hItem.archivedAt||Date.now();
+      var newTs=fromDateInputVal(e.target.value,oldTs);
+      hItem.createdAt=newTs;
+      hItem.archivedAt=newTs;
+      save();render();
+      toast("Receipt date updated to "+fmtDate(newTs)+".",false);
+    }
+    return;
+  }
   var rf=e.target.dataset&&e.target.dataset.rf;
   if(rf==="store"){
     var rEl0=e.target.closest("[data-r]");
@@ -1197,16 +1403,37 @@ document.addEventListener("change",function(e){
     if(r0){r0.store=e.target.value.trim();save();render()}
     return;
   }
+  if(rf==="date"){
+    var rElD=e.target.closest("[data-r]");
+    var rD=rElD&&S.receipts.find(function(x){return x.id===rElD.dataset.r});
+    if(rD){
+      rD.createdAt=fromDateInputVal(e.target.value,rD.createdAt);
+      save();render();
+    }
+    return;
+  }
   var f=e.target.dataset&&e.target.dataset.f;if(!f)return;
   var rEl=e.target.closest("[data-r]"),iEl=e.target.closest("[data-i]");if(!rEl||!iEl)return;
   var r=S.receipts.find(function(x){return x.id===rEl.dataset.r});var it=r&&r.items.find(function(x){return x.id===iEl.dataset.i});if(!it)return;
-  if(f==="name")it.name=e.target.value;
+  if(f==="name"){
+    it.name=e.target.value;
+    if(!it.qtyMode&&detectInitialQty(it.name)>1){
+      it.qtyMode=true;
+      if(!it.shares)it.shares={};
+    }
+  }
   else{var v=parseFloat(String(e.target.value).replace(",","."));it.price=isFinite(v)?Math.round(v*100):0}
   save();render();
 });
 
 load();$("model").value=CFG.model||"";render();
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      reg.update();
+    }).catch(function(){});
+  });
+}
 })();
 </script>
 </body>
