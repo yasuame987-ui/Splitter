@@ -1,1440 +1,789 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Splitter</title>
-<meta name="description" content="Scan receipts with Gemini AI and split itemized bills fairly among friends.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="512x512" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<meta name="theme-color" id="metaTheme" content="#1f7a5a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Splitter">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<style>
-:root{
-  --bg:#f6f5f1;
-  --surface:#ffffff;
-  --surface-2:#efede6;
-  --ink:#1d1d1b;
-  --ink-soft:#6d6b63;
-  --line:#e2dfd5;
-  --acc:#1f7a5a;
-  --acc-hover:#186248;
-  --acc-ink:#ffffff;
-  --acc-soft:#dff1e9;
-  --acc-soft-ink:#165b43;
-  --warn:#b4531a;
-  --warn-bg:#fbe9dc;
-  --shadow:0 8px 24px rgba(29,29,27,0.06);
-  --shadow-sm:0 2px 8px rgba(29,29,27,0.04);
-  --radius:18px;
-}
-html[data-theme="dark"]{
-  --bg:#151513;
-  --surface:#201f1c;
-  --surface-2:#292824;
-  --ink:#f0eee8;
-  --ink-soft:#9c998f;
-  --line:#34322d;
-  --acc:#5cc79d;
-  --acc-hover:#4ab58b;
-  --acc-ink:#10291f;
-  --acc-soft:#1d3a2f;
-  --acc-soft-ink:#8ee3c0;
-  --warn:#f0a068;
-  --warn-bg:#3a2a1d;
-  --shadow:0 8px 24px rgba(0,0,0,0.28);
-  --shadow-sm:0 2px 8px rgba(0,0,0,0.2);
-}
-@media (prefers-color-scheme:dark){
-  html:not([data-theme="light"]){
-    --bg:#151513;
-    --surface:#201f1c;
-    --surface-2:#292824;
-    --ink:#f0eee8;
-    --ink-soft:#9c998f;
-    --line:#34322d;
-    --acc:#5cc79d;
-    --acc-hover:#4ab58b;
-    --acc-ink:#10291f;
-    --acc-soft:#1d3a2f;
-    --acc-soft-ink:#8ee3c0;
-    --warn:#f0a068;
-    --warn-bg:#3a2a1d;
-    --shadow:0 8px 24px rgba(0,0,0,0.28);
-    --shadow-sm:0 2px 8px rgba(0,0,0,0.2);
-  }
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
-body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SplitFlow v13 — Fast Shared Expense & Receipt Splitter</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --surface: #171d28;
+      --surface-2: #1f2736;
+      --text: #eef2f7;
+      --muted: #9aa6b8;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #28b478;
+      --warn: #e5a93c;
+      --danger: #e05a67;
+      --border: rgba(255, 255, 255, 0.09);
+      --radius: 14px;
+    }
 
-.topbar{
-  position:sticky;top:0;z-index:20;
-  background:var(--surface);
-  border-bottom:1px solid var(--line);
-  padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;
-}
-.topbar-inner{max-width:540px;margin:0 auto;display:grid;grid-template-columns:38px 1fr 38px;align-items:center}
-.brand-center{text-align:center}
-.brand-title{font-size:18px;font-weight:800;letter-spacing:-0.02em;color:var(--ink);display:inline-flex;align-items:center;gap:7px}
-.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--acc);display:inline-block}
-.brand-sub{font-size:11.5px;font-weight:600;color:var(--ink-soft);margin-top:1px}
-.icon-btn{
-  width:38px;height:38px;border-radius:12px;border:1px solid var(--line);
-  background:var(--bg);color:var(--ink);display:grid;place-items:center;
-  cursor:pointer;transition:transform .12s;position:relative;
-}
-.icon-btn:active{transform:scale(0.94)}
-.dot-ind{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--warn);border:1.5px solid var(--surface)}
+    * { box-sizing: border-box; }
 
-.wrap{max-width:540px;margin:0 auto;padding:16px 16px 0}
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px;
+    }
 
-.hero{
-  background:linear-gradient(145deg,#1f7a5a 0%,#175c43 100%);
-  color:#ffffff;border-radius:22px;padding:18px 18px 20px;
-  box-shadow:var(--shadow);margin-bottom:18px;text-align:center;
-}
-.hero-switch{
-  display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;
-}
-.hero-user-btn{
-  border:1px solid rgba(255,255,255,0.26);
-  background:rgba(255,255,255,0.1);
-  color:rgba(255,255,255,0.88);
-  border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;
-  cursor:pointer;transition:all .14s;
-}
-.hero-user-btn.active{
-  background:#ffffff;color:#175c43;border-color:#ffffff;
-  box-shadow:0 2px 8px rgba(0,0,0,0.14);
-}
-.hero-label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;opacity:0.88}
-.hero-val{font-size:34px;font-weight:800;letter-spacing:-0.03em;margin:4px 0 6px;font-variant-numeric:tabular-nums}
-.hero-pill{
-  display:inline-block;background:rgba(255,255,255,0.18);
-  border-radius:999px;padding:4px 13px;font-size:12.5px;font-weight:600;margin-bottom:16px;
-}
-.hero-pill.warn{background:rgba(255,220,175,0.26);color:#fff6e8}
-.hero-actions{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
-.btn-hero{
-  border:0;background:#ffffff;color:#175c43;border-radius:13px;
-  padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  transition:transform .12s,opacity .15s;
-}
-.btn-hero:active{transform:scale(0.97)}
-.btn-hero:disabled{opacity:0.6;cursor:not-allowed}
-.btn-hero-sec{
-  border:1px solid rgba(255,255,255,0.32);background:rgba(255,255,255,0.12);color:#ffffff;
-  border-radius:13px;padding:12px 12px;font-size:14.5px;font-weight:600;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s;
-}
-.btn-hero-sec:active{transform:scale(0.97)}
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
 
-.toast{
-  display:none;align-items:center;justify-content:center;gap:10px;background:var(--surface);
-  border:1px solid var(--line);border-left:4px solid var(--acc);
-  border-radius:14px;padding:11px 14px;margin-bottom:16px;font-size:13.5px;
-  color:var(--ink);box-shadow:var(--shadow-sm);text-align:center;
-}
-.toast.show{display:flex}
-.spinner{
-  width:16px;height:16px;border:2.5px solid var(--acc-soft);border-top-color:var(--acc);
-  border-radius:50%;animation:spin .75s linear infinite;flex-shrink:0;
-}
-@keyframes spin{to{transform:rotate(360deg)}}
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
 
-.sec-head{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
-.sec-title{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft)}
-.sec-count{font-size:12px;font-weight:700;color:var(--acc-soft-ink);background:var(--acc-soft);padding:2px 9px;border-radius:999px}
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
 
-.card{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:15px;margin-bottom:14px;box-shadow:var(--shadow-sm);
-}
+    .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
 
-.month-nav{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
-.month-btn{
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);
-  border-radius:10px;width:32px;height:32px;display:grid;place-items:center;
-  font-size:14px;font-weight:700;cursor:pointer;
-}
-.month-lbl{font-size:15px;font-weight:800;color:var(--ink)}
-.m-row{padding:9px 0;border-bottom:1px dashed var(--line)}
-.m-row:last-child{border-bottom:0;padding-bottom:2px}
-.m-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
-.m-who{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
-.m-amt{font-size:15.5px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
-.m-bar-wrap{height:7px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:4px}
-.m-bar{height:100%;background:var(--acc);border-radius:999px;transition:width .25s ease}
-.m-sub{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-soft)}
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
-.people-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
-.person-pill{
-  display:inline-flex;align-items:center;gap:7px;background:var(--acc-soft);
-  color:var(--acc-soft-ink);border-radius:999px;
-  padding:5px 11px 5px 6px;font-size:14px;font-weight:600;
-}
-.avatar{
-  width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--acc-ink);
-  font-size:11px;font-weight:800;display:grid;place-items:center;text-transform:uppercase;flex-shrink:0;
-}
-.del-x{
-  border:0;background:rgba(0,0,0,0.08);color:inherit;width:19px;height:19px;
-  border-radius:50%;font-size:11px;display:grid;place-items:center;cursor:pointer;padding:0;
-}
-.add-bar{display:flex;gap:8px}
-.inp{
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);
-  border-radius:12px;padding:10px 12px;font-size:15px;width:100%;min-width:0;
-  transition:border-color .15s,box-shadow .15s;
-}
-.inp:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(31,122,90,0.16)}
-.btn-acc{
-  border:0;background:var(--acc);color:var(--acc-ink);border-radius:12px;
-  padding:0 16px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;
-}
-.btn-soft{
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);
-  border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;
-}
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
 
-.rcp-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.rcp-store{
-  font-size:16px;font-weight:700;color:var(--ink);border:0;background:transparent;
-  padding:3px 6px;border-radius:8px;width:100%;min-width:0;
-}
-.rcp-store:focus{outline:none;background:var(--bg)}
-.rcp-act{
-  border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);
-  border-radius:10px;padding:5px 9px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;
-}
-.rcp-act.save-h{background:var(--acc-soft);border-color:transparent;color:var(--acc-soft-ink)}
-.rcp-meta-bar{
-  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
-  padding:9px 0;border-bottom:1px dashed var(--line);
-}
-.date-pill{
-  display:inline-flex;align-items:center;gap:5px;
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);
-  border-radius:10px;padding:4px 8px;font-size:12px;font-weight:600;
-}
-.date-inp{
-  border:0;background:transparent;color:var(--ink);font-family:inherit;
-  font-size:12px;font-weight:600;padding:0;outline:none;
-}
-.payer-lbl{font-size:12.5px;font-weight:600;color:var(--ink-soft)}
-.chip-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.chip{
-  border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);
-  border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;
-  cursor:pointer;transition:all .14s;
-}
-.chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
-.chip.all-btn{background:var(--acc-soft);border-color:transparent;color:var(--acc-soft-ink)}
-.chip.qty-toggle{font-size:11.5px;padding:4px 9px;border-style:dashed}
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: grid;
+      gap: 10px;
+    }
 
-.qty-pill{
-  display:inline-flex;align-items:center;gap:6px;
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);
-  border-radius:999px;padding:3px 6px 3px 10px;font-size:13px;font-weight:600;
-}
-.qty-pill.active{
-  border-color:var(--acc);background:var(--acc-soft);color:var(--acc-soft-ink);
-}
-.qbtn{
-  border:0;background:var(--surface);color:var(--ink);
-  width:22px;height:22px;border-radius:50%;font-size:14px;font-weight:800;
-  display:grid;place-items:center;cursor:pointer;padding:0;line-height:1;
-  box-shadow:0 1px 3px rgba(0,0,0,0.08);
-}
-.qty-pill.active .qbtn.plus{background:var(--acc);color:var(--acc-ink)}
-.qnum{min-width:14px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 650;
+      margin: 0;
+    }
 
-.item-row{padding:11px 0;border-bottom:1px solid var(--line)}
-.item-row:last-of-type{border-bottom:0}
-.item-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.item-nm{
-  flex:1;min-width:0;border:1px solid transparent;background:var(--surface-2);
-  color:var(--ink);border-radius:10px;padding:7px 10px;font-size:14.5px;font-weight:500;
-}
-.item-nm:focus{outline:none;border-color:var(--acc);background:var(--bg)}
-.item-pr{
-  width:84px;border:1px solid transparent;background:var(--surface-2);
-  color:var(--ink);border-radius:10px;padding:7px 9px;font-size:14.5px;
-  font-weight:700;text-align:right;font-variant-numeric:tabular-nums;
-}
-.item-pr:focus{outline:none;border-color:var(--acc);background:var(--bg)}
-.item-rm{border:0;background:transparent;color:var(--ink-soft);font-size:18px;padding:2px 6px;cursor:pointer;opacity:0.65}
+    input, select, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 8px 11px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
 
-.rcp-foot{
-  display:flex;align-items:center;justify-content:space-between;
-  padding-top:11px;margin-top:4px;border-top:1px solid var(--line);
-}
-.btn-ghost{
-  border:1px dashed var(--line);background:var(--bg);color:var(--acc);
-  border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;
-}
-.rcp-total{font-size:16px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
-.alert-pill{
-  margin-top:10px;background:var(--warn-bg);color:var(--warn);
-  border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;
-  text-align:center;
-}
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
 
-.transfer{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:12px 0;border-bottom:1px solid var(--line);
-}
-.transfer:last-child{border-bottom:0}
-.transfer-who{display:flex;align-items:center;gap:8px;font-size:15px}
-.arrow-badge{
-  background:var(--acc-soft);color:var(--acc-soft-ink);border-radius:999px;
-  padding:2px 8px;font-size:11px;font-weight:700;
-}
-.transfer-amt{font-size:17px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
-.bal-list{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-.bal-row{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;color:var(--ink-soft)}
-.pos{color:var(--acc);font-weight:700}
-.neg{color:var(--warn);font-weight:700}
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.06s ease, background 0.15s ease, opacity 0.15s ease;
+    }
 
-.hist-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
-.hist-title{font-size:16px;font-weight:700;color:var(--ink)}
-.hist-meta{font-size:12px;color:var(--ink-soft);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.hist-amt{font-size:17px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
-.hist-items{background:var(--bg);border-radius:12px;padding:9px 11px;margin:8px 0;font-size:13px}
-.hist-line{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}
-.hist-line:last-child{border-bottom:0}
-.hist-who{font-size:11.5px;color:var(--ink-soft)}
-.hist-actions{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:10px}
+    button:active { transform: scale(0.98); }
 
-.empty{text-align:center;padding:28px 16px;color:var(--ink-soft)}
-.empty-ico{
-  width:50px;height:50px;border-radius:16px;background:var(--acc-soft);color:var(--acc);
-  display:grid;place-items:center;margin:0 auto 10px;
-}
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
-.tabbar{
-  position:fixed;bottom:0;left:0;right:0;z-index:25;
-  background:var(--surface);border-top:1px solid var(--line);
-  padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));
-}
-.tabbar-inner{max-width:540px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tab{
-  border:0;background:transparent;color:var(--ink-soft);border-radius:14px;
-  padding:7px 4px;font-size:11.5px;font-weight:700;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .15s;
-}
-.tab.active{background:var(--acc-soft);color:var(--acc-soft-ink)}
+    .btn-ok {
+      background: rgba(40, 180, 120, 0.18);
+      border-color: rgba(40, 180, 120, 0.45);
+      color: #7ee3b6;
+    }
 
-.seg-control{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
-  background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;
-}
-.seg-btn{
-  border:0;background:transparent;color:var(--ink-soft);border-radius:9px;
-  padding:8px 6px;font-size:13px;font-weight:700;cursor:pointer;text-align:center;
-}
-.seg-btn.active{background:var(--acc);color:var(--acc-ink)}
+    .btn-warn {
+      background: rgba(229, 169, 60, 0.16);
+      border-color: rgba(229, 169, 60, 0.45);
+      color: #f6cf7e;
+    }
 
-.calc-display{
-  background:var(--bg);border:1px solid var(--line);border-radius:14px;
-  padding:12px 14px;text-align:right;margin-bottom:10px;
-}
-.calc-expr{font-size:12px;color:var(--ink-soft);min-height:16px;font-variant-numeric:tabular-nums}
-.calc-val{font-size:26px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;overflow-x:auto}
-.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.cbtn{
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);
-  border-radius:12px;padding:12px 0;font-size:16px;font-weight:700;cursor:pointer;
-  text-align:center;transition:transform .08s;
-}
-.cbtn:active{transform:scale(0.95)}
-.cbtn.op{background:var(--acc-soft);color:var(--acc-soft-ink);border-color:transparent}
-.cbtn.eq{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+    .btn-danger {
+      background: rgba(224, 90, 103, 0.16);
+      border-color: rgba(224, 90, 103, 0.4);
+      color: #f39ba3;
+    }
 
-.field-lbl{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);margin:12px 0 5px}
-.hint{font-size:12.5px;color:var(--ink-soft);margin-top:10px;line-height:1.45;text-align:center}
-.hint a{color:var(--acc);font-weight:700}
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
 
-.view{display:none}
-.view.active{display:block}
-</style>
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .pill.active-split {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #cfe0ff;
+    }
+
+    .item-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .item-name { font-weight: 600; }
+    .item-price { color: var(--muted); font-size: 0.88rem; }
+
+    .split-group {
+      display: flex;
+      gap: 5px;
+    }
+
+    .split-btn {
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .split-btn.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .balance-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .big-num {
+      font-size: 1.25rem;
+      font-weight: 750;
+    }
+
+    .badge-logged {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(40, 180, 120, 0.16);
+      color: #7ee3b6;
+      border: 1px solid rgba(40, 180, 120, 0.35);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; }
+    input[type="file"] { display: none; }
+  </style>
 </head>
 <body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>SplitFlow v13</h1>
+        <div class="sub" id="monthLabel">Shared expenses, zero double-counting, one-tap 50/50</div>
+      </div>
+      <div class="row">
+        <input id="personA" type="text" value="Dương" aria-label="Person A" style="width:110px" />
+        <input id="personB" type="text" value="Ellie" aria-label="Person B" style="width:110px" />
+        <button class="btn-sm" id="saveNamesBtn">Update Names</button>
+      </div>
+    </header>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <button type="button" class="icon-btn" id="quickTheme" aria-label="Toggle Theme" title="Switch Light/Dark Theme">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-    </button>
-    <div class="brand-center">
-      <div class="brand-title"><span class="brand-dot"></span>Splitter</div>
-      <div class="brand-sub" id="topMeta">1 member</div>
+    <div class="grid-2">
+      <!-- Balance & Quick Settle -->
+      <section class="card">
+        <h2 class="card-title">Who Pays Whom (Open Cycle)</h2>
+        <div class="balance-box">
+          <div>
+            <div class="sub">Current net balance</div>
+            <div class="big-num" id="balanceText">All settled (€0.00)</div>
+          </div>
+          <button class="btn-ok btn-sm" id="markSettledBtn">Mark Settled</button>
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <span class="sub" id="openCountText">0 open receipts</span>
+          <button class="btn-sm" id="archiveOpenBtn">Archive Open to History</button>
+        </div>
+      </section>
+
+      <!-- Monthly Spend (No Double-Counting) -->
+      <section class="card">
+        <h2 class="card-title">Monthly Spend</h2>
+        <div class="balance-box">
+          <div>
+            <div class="sub">Total this month (actual spend)</div>
+            <div class="big-num" id="monthlyTotalText">€0.00</div>
+          </div>
+          <div class="sub" id="monthlyBreakdownText">A: €0.00 · B: €0.00</div>
+        </div>
+        <div class="sub">Fixed bills logged to History are excluded from active fixed duplicates for the same month.</div>
+      </section>
     </div>
-    <button type="button" class="icon-btn" data-go="settings" aria-label="Settings">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-      <span class="dot-ind" id="keyDot" title="API key needed"></span>
-    </button>
+
+    <!-- Active Receipt / Items Builder -->
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 class="card-title">Current Receipt / Bill</h2>
+        <div class="row">
+          <button class="btn-ok btn-sm" id="splitRemaining5050Btn">Split Remaining 50/50</button>
+          <button class="btn-primary btn-sm" id="saveReceiptBtn">Save Receipt</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <input id="receiptTitle" type="text" placeholder="Store or bill title (e.g. Albert Heijn)" style="flex:1; min-width:170px" />
+        <select id="paidBySelect" aria-label="Paid by"></select>
+      </div>
+
+      <form class="row" id="addItemForm">
+        <input id="itemName" type="text" placeholder="Item name (e.g. Milk, Salmon)" required style="flex:2; min-width:140px" />
+        <input id="itemPrice" type="number" step="0.01" min="0.01" placeholder="Price (€)" required style="width:110px" />
+        <button type="submit" class="btn-sm btn-primary">+ Item</button>
+      </form>
+
+      <div id="draftItemsList" class="grid-2" style="grid-template-columns:1fr; gap:8px"></div>
+    </section>
+
+    <!-- Fixed Monthly Costs -->
+    <section class="card">
+      <h2 class="card-title">Fixed Monthly Costs</h2>
+      <form class="row" id="addFixedForm">
+        <input id="fixedName" type="text" placeholder="Fixed cost (e.g. Rent, Internet)" required style="flex:2; min-width:150px" />
+        <input id="fixedAmount" type="number" step="0.01" min="0.01" placeholder="Amount (€)" required style="width:115px" />
+        <select id="fixedPaidBy" aria-label="Fixed paid by"></select>
+        <button type="submit" class="btn-sm btn-primary">+ Fixed</button>
+      </form>
+      <div id="fixedList" style="display:grid; gap:8px"></div>
+    </section>
+
+    <!-- History & Data Tools -->
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 class="card-title">History & Backup</h2>
+        <div class="row">
+          <button class="btn-sm" id="exportJsonBtn">Export JSON</button>
+          <button class="btn-sm" id="importJsonTriggerBtn">Import JSON</button>
+          <input type="file" id="importJsonInput" accept="application/json" />
+          <button class="btn-sm" id="exportCsvBtn">Export CSV</button>
+        </div>
+      </div>
+      <div id="historyList" style="display:grid; gap:8px"></div>
+    </section>
   </div>
-</header>
 
-<main class="wrap">
-  <div class="toast" id="toast">
-    <div class="spinner" id="spin" style="display:none"></div>
-    <span id="status"></span>
-  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- TAB 1: RECEIPTS & ACTIVE SPLIT -->
-  <section class="view active" id="view-receipts">
-    <div class="hero">
-      <div class="hero-switch" id="heroSwitch"></div>
-      <div class="hero-label" id="heroLabel">Your Monthly Spend</div>
-      <div class="hero-val" id="heroTotal">0,00 €</div>
-      <div class="hero-pill" id="heroBadge">All settled • 0 receipts</div>
-      <div class="hero-actions">
-        <input type="file" id="file" accept="image/*" hidden>
-        <button type="button" class="btn-hero" id="scan">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          Scan Receipt
-        </button>
-        <button type="button" class="btn-hero-sec" id="manual">+ Manual</button>
-      </div>
-    </div>
+  <script>
+    const STORAGE_KEY = "splitflow_v13_state";
 
-    <div class="sec-head">
-      <span class="sec-title">Group Members</span>
-      <span class="sec-count" id="pplCount">1</span>
-    </div>
-    <div class="card">
-      <div class="people-row" id="people"></div>
-      <div class="add-bar">
-        <input type="text" class="inp" id="newName" placeholder="Add a person..." maxlength="24">
-        <button type="button" class="btn-acc" id="addPerson">Add</button>
-      </div>
-    </div>
+    const currentMonthKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    };
 
-    <div class="sec-head">
-      <span class="sec-title">Current Receipts</span>
-      <span class="sec-count" id="rcpCount">0</span>
-    </div>
-    <div id="receipts"></div>
+    const fmtEur = (n) => `€${(Number(n) || 0).toFixed(2)}`;
 
-    <div class="sec-head">
-      <span class="sec-title">Who Pays Whom</span>
-      <span class="sec-count" id="txCount">0 transfers</span>
-    </div>
-    <div class="card" id="settle"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-      <button type="button" class="btn-acc" id="copySummary" style="padding:12px;font-size:14px">Copy Summary</button>
-      <button type="button" class="btn-soft" id="archiveAll" style="padding:12px;font-size:14px">Save All to History</button>
-    </div>
+    const defaultState = () => ({
+      members: { a: "Dương", b: "Ellie" },
+      draft: {
+        title: "Supermarket Run",
+        paidBy: "a",
+        items: [
+          { id: crypto.randomUUID(), name: "Sushi Rice 2kg", price: 6.40, split: "both" },
+          { id: crypto.randomUUID(), name: "Greek Yogurt", price: 4.20, split: "both" },
+          { id: crypto.randomUUID(), name: "Personal Snack", price: 3.50, split: null }
+        ]
+      },
+      openReceipts: [],
+      fixedCosts: [
+        { id: crypto.randomUUID(), name: "Apartment Rent", amount: 950.00, paidBy: "a", loggedMonths: [] }
+      ],
+      history: []
+    });
 
-    <div class="sec-head">
-      <span class="sec-title">Monthly Spend Per Person</span>
-      <span class="sec-count" id="monthGroupTotal">0,00 €</span>
-    </div>
-    <div class="card">
-      <div class="month-nav">
-        <button type="button" class="month-btn" id="prevMonth" aria-label="Previous month">‹</button>
-        <span class="month-lbl" id="monthLabel">December 2026</span>
-        <button type="button" class="month-btn" id="nextMonth" aria-label="Next month">›</button>
-      </div>
-      <div id="monthlyBreakdown"></div>
-    </div>
-  </section>
+    let state = loadState();
 
-  <!-- TAB 2: PREVIOUS RECEIPTS (HISTORY) -->
-  <section class="view" id="view-history">
-    <div class="sec-head">
-      <span class="sec-title">Previous Receipts</span>
-      <span class="sec-count" id="histCount">0 saved</span>
-    </div>
-    <div class="card" style="padding:11px 13px">
-      <input type="search" class="inp" id="histSearch" placeholder="Search store or item in history...">
-    </div>
-    <div id="historyList"></div>
-  </section>
-
-  <!-- TAB 3: SETTINGS & TOOLS -->
-  <section class="view" id="view-settings">
-    <div class="sec-head">
-      <span class="sec-title">Appearance & Currency</span>
-    </div>
-    <div class="card">
-      <label class="field-lbl" style="margin-top:0">Theme Mode</label>
-      <div class="seg-control" id="themeSeg">
-        <button type="button" class="seg-btn" data-theme-opt="auto">Auto</button>
-        <button type="button" class="seg-btn" data-theme-opt="light">Light</button>
-        <button type="button" class="seg-btn" data-theme-opt="dark">Dark</button>
-      </div>
-
-      <label class="field-lbl">Currency Symbol</label>
-      <div class="seg-control" style="grid-template-columns:repeat(5,1fr)" id="currSeg">
-        <button type="button" class="seg-btn" data-curr="€">€ EUR</button>
-        <button type="button" class="seg-btn" data-curr="$">$ USD</button>
-        <button type="button" class="seg-btn" data-curr="£">£ GBP</button>
-        <button type="button" class="seg-btn" data-curr="Kč">Kč CZK</button>
-        <button type="button" class="seg-btn" data-curr="zł">zł PLN</button>
-      </div>
-    </div>
-
-    <div class="sec-head">
-      <span class="sec-title">Quick Calculator</span>
-      <span class="sec-count">Utility</span>
-    </div>
-    <div class="card">
-      <div class="calc-display">
-        <div class="calc-expr" id="calcExpr"></div>
-        <div class="calc-val" id="calcVal">0</div>
-      </div>
-      <div class="calc-grid" id="calcGrid">
-        <button type="button" class="cbtn op" data-c="C">C</button>
-        <button type="button" class="cbtn op" data-c="BS">⌫</button>
-        <button type="button" class="cbtn op" data-c="%">%</button>
-        <button type="button" class="cbtn op" data-c="/">÷</button>
-        <button type="button" class="cbtn" data-c="7">7</button>
-        <button type="button" class="cbtn" data-c="8">8</button>
-        <button type="button" class="cbtn" data-c="9">9</button>
-        <button type="button" class="cbtn op" data-c="*">×</button>
-        <button type="button" class="cbtn" data-c="4">4</button>
-        <button type="button" class="cbtn" data-c="5">5</button>
-        <button type="button" class="cbtn" data-c="6">6</button>
-        <button type="button" class="cbtn op" data-c="-">−</button>
-        <button type="button" class="cbtn" data-c="1">1</button>
-        <button type="button" class="cbtn" data-c="2">2</button>
-        <button type="button" class="cbtn" data-c="3">3</button>
-        <button type="button" class="cbtn op" data-c="+">+</button>
-        <button type="button" class="cbtn" data-c="0" style="grid-column:span 2">0</button>
-        <button type="button" class="cbtn" data-c=".">.</button>
-        <button type="button" class="cbtn eq" data-c="=">=</button>
-      </div>
-    </div>
-
-    <div class="sec-head">
-      <span class="sec-title">Gemini Scanner & Data</span>
-    </div>
-    <div class="card">
-      <div id="keyState" style="font-size:13px;font-weight:700;color:var(--acc);text-align:center"></div>
-      <label class="field-lbl" for="apiKey">Gemini API Key</label>
-      <input type="password" class="inp" id="apiKey" placeholder="Paste your AIza... key" autocomplete="off">
-
-      <label class="field-lbl" for="model">Model Override (optional)</label>
-      <input type="text" class="inp" id="model" placeholder="gemini-3.5-flash-lite" autocapitalize="off" autocorrect="off">
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
-        <button type="button" class="btn-acc" id="saveSet" style="padding:11px">Save Key</button>
-        <button type="button" class="btn-soft" id="reset">Reset All Data</button>
-      </div>
-      <p class="hint">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Stored locally on this device only.</p>
-    </div>
-  </section>
-</main>
-
-<!-- Bottom Tab Bar -->
-<nav class="tabbar" aria-label="Primary">
-  <div class="tabbar-inner">
-    <button type="button" class="tab active" data-tab="receipts">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 12h6"/></svg>
-      Receipts
-    </button>
-    <button type="button" class="tab" data-tab="history">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      History
-    </button>
-    <button type="button" class="tab" data-tab="settings">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-      Settings
-    </button>
-  </div>
-</nav>
-
-<script>
-(function(){
-var S={people:[],receipts:[],history:[]};
-var KEY="receiptSplitter.v1",SKEY="receiptSplitter.settings";
-var CFG={key:"",model:"",theme:"auto",curr:"€"};
-var MODELS=["gemini-3.5-flash-lite","gemini-3.6-flash","gemini-3.8-flash","gemini-3.1-flash-lite"];
-var selectedMonthOffset=0;
-var heroUserId="";
-
-function uid(){return Math.random().toString(36).slice(2,9)}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function fmtMoney(c){
-  var n=Math.abs(Math.round(c))/100;
-  var sym=CFG.curr||"€";
-  var num=n.toFixed(2).replace(".",",");
-  return (c<0?"−":"")+(sym==="$"||sym==="£"?sym+num:num+" "+sym);
-}
-function fmtDate(ts){
-  if(!ts)return "";
-  try{
-    return new Date(ts).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
-  }catch(e){return ""}
-}
-function toDateInputVal(ts){
-  var d=ts?new Date(ts):new Date();
-  if(isNaN(d.getTime()))d=new Date();
-  var y=d.getFullYear();
-  var m=String(d.getMonth()+1).padStart(2,"0");
-  var day=String(d.getDate()).padStart(2,"0");
-  return y+"-"+m+"-"+day;
-}
-function fromDateInputVal(val,fallbackTs){
-  if(!val)return fallbackTs||Date.now();
-  var parts=String(val).split("-");
-  if(parts.length!==3)return fallbackTs||Date.now();
-  var y=parseInt(parts[0],10),m=parseInt(parts[1],10)-1,day=parseInt(parts[2],10);
-  var d=new Date(y,m,day,12,0,0,0);
-  return isNaN(d.getTime())?(fallbackTs||Date.now()):d.getTime();
-}
-function getTargetMonth(offset){
-  var now=new Date();
-  return new Date(now.getFullYear(),now.getMonth()+(offset||0),1);
-}
-function isSameMonth(ts,targetDate){
-  var d=ts?new Date(ts):new Date();
-  if(isNaN(d.getTime()))d=new Date();
-  return d.getFullYear()===targetDate.getFullYear()&&d.getMonth()===targetDate.getMonth();
-}
-function $(i){return document.getElementById(i)}
-function initials(name){
-  var parts=String(name||"?").trim().split(/\s+/);
-  return (parts[0][0]+(parts[1]?parts[1][0]:"")).toUpperCase();
-}
-function toast(msg,loading){
-  var box=$("toast"),sp=$("spin"),st=$("status");
-  if(!msg){box.classList.remove("show");return}
-  st.textContent=msg;
-  sp.style.display=loading?"block":"none";
-  box.classList.add("show");
-}
-function applyTheme(){
-  var t=CFG.theme||"auto";
-  var html=document.documentElement;
-  if(t==="light")html.setAttribute("data-theme","light");
-  else if(t==="dark")html.setAttribute("data-theme","dark");
-  else html.removeAttribute("data-theme");
-  document.querySelectorAll("[data-theme-opt]").forEach(function(b){
-    b.classList.toggle("active",b.dataset.themeOpt===t);
-  });
-  document.querySelectorAll("[data-curr]").forEach(function(b){
-    b.classList.toggle("active",b.dataset.curr===(CFG.curr||"€"));
-  });
-}
-
-function getItemShares(it,validIdsSet){
-  var out=[];
-  var totalUnits=0;
-  if(it.qtyMode&&it.shares&&typeof it.shares==="object"){
-    Object.keys(it.shares).forEach(function(pid){
-      if(validIdsSet&&!validIdsSet[pid])return;
-      var q=Number(it.shares[pid])||0;
-      if(q>0){
-        out.push({id:pid,units:q});
-        totalUnits+=q;
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
       }
-    });
-  }else{
-    var w=Array.isArray(it.who)?it.who:[];
-    w.forEach(function(pid){
-      if(validIdsSet&&!validIdsSet[pid])return;
-      out.push({id:pid,units:1});
-      totalUnits+=1;
-    });
-  }
-  return {entries:out,totalUnits:totalUnits};
-}
-
-function detectInitialQty(name){
-  var m=String(name||"").match(/^\s*(\d+)\s*[x×\*]\s+/i);
-  if(m){
-    var n=parseInt(m[1],10);
-    if(n>1&&n<=99)return n;
-  }
-  return 0;
-}
-
-function load(){
-  try{
-    var d=JSON.parse(localStorage.getItem(KEY)||"null");
-    if(d&&d.people&&d.receipts){
-      S.people=d.people;
-      S.receipts=d.receipts;
-      S.history=Array.isArray(d.history)?d.history:[];
     }
-  }catch(e){}
-  try{var c=JSON.parse(localStorage.getItem(SKEY)||"null");if(c)CFG=Object.assign({key:"",model:"",theme:"auto",curr:"€"},c)}catch(e){}
-  if(!S.people.length){S.people=[{id:uid(),name:"Me"}]}
-  if(!heroUserId||!S.people.some(function(p){return p.id===heroUserId})){
-    heroUserId=S.people[0].id;
-  }
-}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function saveCfg(){try{localStorage.setItem(SKEY,JSON.stringify(CFG))}catch(e){}}
-function pname(id){var p=S.people.find(function(x){return x.id===id});return p?p.name:"?"}
 
-function calcMonthlyStats(targetDate){
-  var stats={};
-  var order=[];
-  S.people.forEach(function(p){
-    stats[p.id]={id:p.id,name:p.name,consumed:0,paid:0};
-    order.push(p.id);
-  });
-
-  var allReceipts=[];
-  S.receipts.forEach(function(r){
-    allReceipts.push({receipt:r,ts:r.createdAt||Date.now()});
-  });
-  S.history.forEach(function(h){
-    allReceipts.push({receipt:h,ts:h.createdAt||h.archivedAt||Date.now()});
-  });
-
-  var monthReceiptCount=0;
-  allReceipts.forEach(function(entry){
-    if(!isSameMonth(entry.ts,targetDate))return;
-    monthReceiptCount++;
-    var r=entry.receipt;
-    var rTotal=(r.items||[]).reduce(function(sum,it){return sum+(it.price||0)},0);
-    if(r.payer){
-      if(!stats[r.payer]){
-        stats[r.payer]={id:r.payer,name:r.payerName||pname(r.payer),consumed:0,paid:0};
-        order.push(r.payer);
-      }
-      stats[r.payer].paid+=rTotal;
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
-    (r.items||[]).forEach(function(it){
-      var sh=getItemShares(it,null);
-      if(!sh.totalUnits)return;
-      sh.entries.forEach(function(ent,idx){
-        var pid=ent.id;
-        if(!stats[pid]){
-          var fallbackName=(it.whoNames&&it.whoNames[idx])||pname(pid);
-          stats[pid]={id:pid,name:fallbackName,consumed:0,paid:0};
-          order.push(pid);
-        }
-        stats[pid].consumed+=it.price*(ent.units/sh.totalUnits);
-      });
-    });
-  });
 
-  var list=order.map(function(id){return stats[id]});
-  var totalGroupConsumed=list.reduce(function(s,x){return s+x.consumed},0);
-  return {list:list,byId:stats,totalGroupConsumed:totalGroupConsumed,receiptCount:monthReceiptCount};
-}
-
-function render(){
-  applyTheme();
-  if(!S.people.some(function(p){return p.id===heroUserId})){
-    heroUserId=S.people[0]?S.people[0].id:"";
-  }
-
-  var nowMonth=getTargetMonth(0);
-  var curMonthStats=calcMonthlyStats(nowMonth);
-  var focusUser=S.people.find(function(p){return p.id===heroUserId})||S.people[0];
-  var focusSpend=focusUser&&curMonthStats.byId[focusUser.id]?curMonthStats.byId[focusUser.id].consumed:0;
-  var monthShort=nowMonth.toLocaleDateString(undefined,{month:"short"});
-
-  if(S.people.length>1){
-    $("heroSwitch").style.display="flex";
-    $("heroSwitch").innerHTML=S.people.map(function(p){
-      return '<button type="button" class="hero-user-btn'+(p.id===focusUser.id?' active':'')+'" data-herouser="'+p.id+'">'+esc(p.name)+'</button>';
-    }).join("");
-  }else{
-    $("heroSwitch").style.display="none";
-    $("heroSwitch").innerHTML="";
-  }
-
-  $("heroLabel").textContent=(focusUser?focusUser.name:"Your")+" • "+monthShort+" Spend";
-  $("heroTotal").textContent=fmtMoney(focusSpend);
-
-  var totalUnassigned=S.receipts.reduce(function(sum,r){
-    return sum+r.items.filter(function(it){return getItemShares(it,null).totalUnits===0}).length;
-  },0);
-  var pillEl=$("heroBadge");
-  pillEl.classList.remove("warn");
-  if(totalUnassigned>0){
-    pillEl.textContent=totalUnassigned+" item"+(totalUnassigned===1?"":"s")+" left to assign";
-    pillEl.classList.add("warn");
-  }else{
-    var activeCalc=calc();
-    var userNet=focusUser?Math.round(activeCalc.bal[focusUser.id]||0):0;
-    var isPrimary=focusUser&&S.people[0]&&focusUser.id===S.people[0].id;
-    var subj=isPrimary?"You":(focusUser?focusUser.name:"You");
-    if(userNet>0){
-      pillEl.textContent=subj+(isPrimary?" get back ":" gets back ")+fmtMoney(userNet);
-    }else if(userNet<0){
-      pillEl.textContent=subj+(isPrimary?" owe ":" owes ")+fmtMoney(-userNet);
-      pillEl.classList.add("warn");
-    }else{
-      pillEl.textContent="All settled • "+curMonthStats.receiptCount+" receipt"+(curMonthStats.receiptCount===1?"":"s")+" this month";
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
     }
-  }
 
-  $("topMeta").textContent=S.people.length+" member"+(S.people.length===1?"":"s")+" • "+(CFG.key?"Scanner ready":"API key needed");
-  $("pplCount").textContent=S.people.length;
-  $("rcpCount").textContent=S.receipts.length;
-  $("keyDot").style.display=CFG.key?"none":"block";
-
-  $("people").innerHTML=S.people.map(function(p){
-    return '<span class="person-pill"><span class="avatar">'+esc(initials(p.name))+'</span>'+esc(p.name)+
-      (S.people.length>1?'<button type="button" class="del-x" data-delp="'+p.id+'" aria-label="Remove">✕</button>':'')+'</span>';
-  }).join("");
-
-  if(!S.receipts.length){
-    $("receipts").innerHTML='<div class="card empty"><div class="empty-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 12h5"/></svg></div><strong style="color:var(--ink)">No active receipts</strong><div style="font-size:13.5px;margin-top:4px">Tap <b>Scan Receipt</b> above or check <b>History</b> for saved bills.</div></div>';
-  } else {
-    $("receipts").innerHTML=S.receipts.map(function(r,ri){
-      var unassigned=r.items.filter(function(it){return getItemShares(it,null).totalUnits===0}).length;
-      var total=r.items.reduce(function(a,it){return a+it.price},0);
-      var allSelectedBtn=S.people.length===2?"Both (50/50)":"Everyone";
-      return '<div class="card" data-r="'+r.id+'">'+
-        '<div class="rcp-head">'+
-          '<input type="text" class="rcp-store" data-rf="store" value="'+esc(r.store||("Receipt "+(ri+1)))+'" aria-label="Store name">'+
-          '<button type="button" class="rcp-act save-h" data-archr="'+r.id+'" title="Move to History">Archive</button>'+
-          '<button type="button" class="rcp-act" data-delr="'+r.id+'">Delete</button>'+
-        '</div>'+
-        '<div class="rcp-meta-bar">'+
-          '<div class="chip-group"><span class="payer-lbl">Paid by</span>'+
-          S.people.map(function(p){return '<button type="button" class="chip'+(r.payer===p.id?' on':'')+'" data-payer="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+
-          '</div>'+
-          '<label class="date-pill" title="Receipt date"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><input type="date" class="date-inp" data-rf="date" value="'+toDateInputVal(r.createdAt)+'"></label>'+
-        '</div>'+
-        r.items.map(function(it){
-          var isQty=!!it.qtyMode;
-          var shares=it.shares||{};
-          var isAllOn=!isQty&&it.who.length===S.people.length&&S.people.length>1;
-          var controlsHtml="";
-          if(isQty){
-            controlsHtml=S.people.map(function(p){
-              var q=Number(shares[p.id])||0;
-              return '<span class="qty-pill'+(q>0?' active':'')+'">'+
-                '<span>'+esc(p.name)+'</span>'+
-                '<button type="button" class="qbtn" data-qdec="'+p.id+'" aria-label="Decrease">−</button>'+
-                '<span class="qnum">'+q+'</span>'+
-                '<button type="button" class="qbtn plus" data-qinc="'+p.id+'" aria-label="Increase">+</button>'+
-              '</span>';
-            }).join("");
-          }else{
-            controlsHtml=S.people.map(function(p){
-              return '<button type="button" class="chip'+(it.who.indexOf(p.id)>-1?' on':'')+'" data-who="'+p.id+'">'+esc(p.name)+'</button>';
-            }).join("")+
-            (S.people.length>1?'<button type="button" class="chip all-btn'+(isAllOn?' on':'')+'" data-all="1">'+allSelectedBtn+'</button>':'');
+    function computeOpenBalance() {
+      let netBOwesA = 0;
+      for (const r of state.openReceipts) {
+        const payer = r.paidBy;
+        for (const item of r.items) {
+          const price = Number(item.price) || 0;
+          const split = item.split || "both";
+          if (split === "both") {
+            const share = price / 2;
+            if (payer === "a") netBOwesA += share;
+            else netBOwesA -= share;
+          } else if (split === "a") {
+            if (payer === "b") netBOwesA -= price;
+          } else if (split === "b") {
+            if (payer === "a") netBOwesA += price;
           }
-          var modeBtn=S.people.length>1?'<button type="button" class="chip qty-toggle'+(isQty?' on':'')+'" data-qmode="1" title="Split by item quantity (e.g. 2 vs 1)">'+(isQty?'1/N Split':'By Qty')+'</button>':'';
-          return '<div class="item-row" data-i="'+it.id+'"><div class="item-top">'+
-            '<input type="text" class="item-nm" data-f="name" value="'+esc(it.name)+'" aria-label="Item name">'+
-            '<input type="number" inputmode="decimal" step="0.01" class="item-pr" data-f="price" value="'+(it.price/100).toFixed(2)+'" aria-label="Price">'+
-            '<button type="button" class="item-rm" data-deli="'+it.id+'" aria-label="Delete item">✕</button></div>'+
-            '<div class="chip-group">'+controlsHtml+modeBtn+'</div></div>';
-        }).join("")+
-        '<div class="rcp-foot"><button type="button" class="btn-ghost" data-addi="1">+ Add item</button><span class="rcp-total">'+fmtMoney(total)+'</span></div>'+
-        (unassigned?'<div class="alert-pill">'+unassigned+' unassigned item'+(unassigned>1?'s':'')+' — tap names or quantities above</div>':'')+
-        '</div>';
-    }).join("");
-  }
-
-  $("keyState").textContent=CFG.key?"✓ API key saved on this device":"⚠ No API key saved yet";
-  renderSettle();
-  renderMonthlyBreakdown();
-  renderHistory();
-}
-
-function renderMonthlyBreakdown(){
-  var targetDate=getTargetMonth(selectedMonthOffset);
-  var mStats=calcMonthlyStats(targetDate);
-  $("monthLabel").textContent=targetDate.toLocaleDateString(undefined,{month:"long",year:"numeric"});
-  $("monthGroupTotal").textContent=fmtMoney(mStats.totalGroupConsumed)+" split";
-  $("nextMonth").disabled=selectedMonthOffset>=0;
-  $("nextMonth").style.opacity=selectedMonthOffset>=0?"0.35":"1";
-
-  var el=$("monthlyBreakdown");
-  if(!mStats.list.length||mStats.receiptCount===0){
-    el.innerHTML='<div class="empty" style="padding:14px 8px">No receipts logged in '+esc($("monthLabel").textContent)+'.</div>';
-    return;
-  }
-  var maxVal=Math.max(1,mStats.list.reduce(function(mx,x){return Math.max(mx,x.consumed)},0));
-  el.innerHTML=mStats.list.map(function(x){
-    var pct=Math.min(100,Math.round((x.consumed/maxVal)*100));
-    return '<div class="m-row">'+
-      '<div class="m-top">'+
-        '<div class="m-who"><span class="avatar">'+esc(initials(x.name))+'</span><span>'+esc(x.name)+'</span></div>'+
-        '<div class="m-amt">'+fmtMoney(x.consumed)+'</div>'+
-      '</div>'+
-      '<div class="m-bar-wrap"><div class="m-bar" style="width:'+pct+'%"></div></div>'+
-      '<div class="m-sub"><span>Personal share</span><span>Paid upfront: '+fmtMoney(x.paid)+'</span></div>'+
-    '</div>';
-  }).join("");
-}
-
-function calc(){
-  var bal={};
-  var validSet={};
-  S.people.forEach(function(p){bal[p.id]=0;validSet[p.id]=true});
-  S.receipts.forEach(function(r){
-    if(!r.payer||bal[r.payer]===undefined)return;
-    r.items.forEach(function(it){
-      var sh=getItemShares(it,validSet);
-      if(!sh.totalUnits)return;
-      bal[r.payer]+=it.price;
-      sh.entries.forEach(function(ent){
-        bal[ent.id]-=it.price*(ent.units/sh.totalUnits);
-      });
-    });
-  });
-  var cr=[],db=[];
-  S.people.forEach(function(p){var c=Math.round(bal[p.id]);if(c>0)cr.push({id:p.id,c:c});else if(c<0)db.push({id:p.id,c:-c})});
-  var pays=[];
-  cr.sort(function(a,b){return b.c-a.c});db.sort(function(a,b){return b.c-a.c});
-  var i=0,j=0;
-  while(i<cr.length&&j<db.length){
-    var m=Math.min(cr[i].c,db[j].c);
-    if(m>0)pays.push({from:db[j].id,to:cr[i].id,c:m});
-    cr[i].c-=m;db[j].c-=m;
-    if(cr[i].c<=0)i++;if(db[j].c<=0)j++;
-  }
-  return {bal:bal,pays:pays};
-}
-
-function renderSettle(){
-  var el=$("settle");
-  if(!S.receipts.length){
-    $("txCount").textContent="0 transfers";
-    el.innerHTML='<div class="empty" style="padding:14px 8px">Add or scan a receipt to see who owes whom.</div>';
-    return;
-  }
-  var noPayer=S.receipts.some(function(r){return !r.payer});
-  var r=calc();
-  $("txCount").textContent=r.pays.length+" transfer"+(r.pays.length===1?"":"s");
-  var h="";
-  if(r.pays.length){
-    h+=r.pays.map(function(p){
-      return '<div class="transfer"><div class="transfer-who"><span class="avatar">'+esc(initials(pname(p.from)))+'</span><b>'+esc(pname(p.from))+'</b><span class="arrow-badge">pays</span><b>'+esc(pname(p.to))+'</b></div><div class="transfer-amt">'+fmtMoney(p.c)+'</div></div>';
-    }).join("");
-  } else {
-    h+='<div style="text-align:center;padding:10px 0;font-weight:700;color:var(--acc)">✓ Everyone is settled up</div>';
-  }
-  h+='<div class="bal-list">'+S.people.map(function(p){
-    var b=Math.round(r.bal[p.id]);
-    var cls=b>0?"pos":b<0?"neg":"";
-    var txt=b>0?"gets back "+fmtMoney(b):b<0?"owes "+fmtMoney(-b):"even";
-    return '<div class="bal-row"><span>'+esc(p.name)+'</span><span class="'+cls+'">'+txt+'</span></div>';
-  }).join("")+'</div>';
-  if(noPayer)h+='<div class="alert-pill">Select who paid on each receipt.</div>';
-  el.innerHTML=h;
-}
-
-function formatSplitLabel(it){
-  if(it.qtyMode&&it.shares){
-    var parts=[];
-    Object.keys(it.shares).forEach(function(pid){
-      var q=Number(it.shares[pid])||0;
-      if(q>0){
-        var nm=(it.shareNames&&it.shareNames[pid])||pname(pid);
-        parts.push(nm+" ×"+q);
+        }
       }
-    });
-    return parts.length?parts.join(", "):"Unassigned";
-  }
-  if(it.whoNames&&it.whoNames.length)return it.whoNames.join(", ");
-  if(it.who&&it.who.length)return it.who.map(pname).join(", ");
-  return "Unassigned";
-}
-
-function renderHistory(){
-  var el=$("historyList");
-  var q=($("histSearch").value||"").trim().toLowerCase();
-  var list=S.history.filter(function(h){
-    if(!q)return true;
-    if((h.store||"").toLowerCase().indexOf(q)>-1)return true;
-    return (h.items||[]).some(function(it){return (it.name||"").toLowerCase().indexOf(q)>-1});
-  });
-  $("histCount").textContent=S.history.length+" saved";
-  if(!list.length){
-    el.innerHTML='<div class="card empty"><div class="empty-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><strong style="color:var(--ink)">'+(q?"No matching receipts":"No previous receipts yet")+'</strong><div style="font-size:13.5px;margin-top:4px">'+(q?"Try a different search term.":"Tap <b>Archive</b> on any receipt to save it here.")+'</div></div>';
-    return;
-  }
-  el.innerHTML=list.map(function(h,idx){
-    var total=(h.items||[]).reduce(function(a,it){return a+it.price},0);
-    var paidName=h.payerName||(h.payer?pname(h.payer):"Unknown");
-    var rDate=h.createdAt||h.archivedAt||Date.now();
-    return '<div class="card" data-h="'+h.id+'">'+
-      '<div class="hist-top">'+
-        '<div>'+
-          '<div class="hist-title">'+esc(h.store||("Archived Receipt "+(idx+1)))+'</div>'+
-          '<div class="hist-meta"><span>Paid by <b>'+esc(paidName)+'</b></span></div>'+
-        '</div>'+
-        '<div class="hist-amt">'+fmtMoney(total)+'</div>'+
-      '</div>'+
-      '<div class="hist-items">'+
-        (h.items||[]).map(function(it){
-          return '<div class="hist-line"><div><b>'+esc(it.name)+'</b><div class="hist-who">'+esc(formatSplitLabel(it))+'</div></div><div style="font-weight:700;font-variant-numeric:tabular-nums">'+fmtMoney(it.price)+'</div></div>';
-        }).join("")+
-      '</div>'+
-      '<div class="hist-actions">'+
-        '<label class="date-pill" title="Change receipt date / month"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><input type="date" class="date-inp" data-hdate="'+h.id+'" value="'+toDateInputVal(rDate)+'"></label>'+
-        '<div style="display:flex;gap:6px">'+
-          '<button type="button" class="rcp-act save-h" data-resth="'+h.id+'">Restore</button>'+
-          '<button type="button" class="rcp-act" data-delh="'+h.id+'">Delete</button>'+
-        '</div>'+
-      '</div>'+
-    '</div>';
-  }).join("");
-}
-
-function archiveReceiptById(id){
-  var idx=S.receipts.findIndex(function(x){return x.id===id});
-  if(idx===-1)return;
-  var r=S.receipts[idx];
-  var snap=JSON.parse(JSON.stringify(r));
-  if(!snap.createdAt)snap.createdAt=Date.now();
-  snap.archivedAt=Date.now();
-  snap.payerName=r.payer?pname(r.payer):"";
-  snap.items=(r.items||[]).map(function(it){
-    var shareNames={};
-    if(it.shares){
-      Object.keys(it.shares).forEach(function(pid){shareNames[pid]=pname(pid)});
+      return Math.round(netBOwesA * 100) / 100;
     }
-    return Object.assign({},it,{
-      whoNames:(it.who||[]).map(pname),
-      shareNames:shareNames
-    });
-  });
-  S.history.unshift(snap);
-  S.receipts.splice(idx,1);
-}
 
-function addReceipt(store,items){
-  var me=S.people[0];
-  S.receipts.unshift({
-    id:uid(),
-    createdAt:Date.now(),
-    store:store||"",
-    payer:me?me.id:"",
-    items:items.map(function(it){
-      var dQty=detectInitialQty(it.name);
-      return {
-        id:uid(),
-        name:it.name,
-        price:it.price,
-        who:[],
-        qtyMode:dQty>1,
-        shares:{}
+    function computeMonthlyStats() {
+      const mk = currentMonthKey();
+      let total = 0;
+      let spendA = 0;
+      let spendB = 0;
+
+      const allReceipts = [...state.openReceipts, ...state.history.filter(h => !h.isSettlement)];
+      for (const r of allReceipts) {
+        if ((r.monthKey || mk) !== mk) continue;
+        const rTotal = r.items.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
+        total += rTotal;
+        if (r.paidBy === "a") spendA += rTotal;
+        else spendB += rTotal;
+      }
+
+      for (const fc of state.fixedCosts) {
+        const loggedMonths = Array.isArray(fc.loggedMonths) ? fc.loggedMonths : [];
+        if (loggedMonths.includes(mk)) continue;
+        const amt = Number(fc.amount) || 0;
+        total += amt;
+        if (fc.paidBy === "a") spendA += amt;
+        else spendB += amt;
+      }
+
+      return { total, spendA, spendB };
+    }
+
+    function render() {
+      persist();
+      const { a, b } = state.members;
+      const mk = currentMonthKey();
+
+      document.getElementById("personA").value = a;
+      document.getElementById("personB").value = b;
+      document.getElementById("monthLabel").textContent = `Month ${mk} · ${a} & ${b}`;
+
+      for (const selId of ["paidBySelect", "fixedPaidBy"]) {
+        const sel = document.getElementById(selId);
+        const currentVal = sel.value || "a";
+        sel.innerHTML = `
+          <option value="a">Paid by ${escapeHtml(a)}</option>
+          <option value="b">Paid by ${escapeHtml(b)}</option>
+        `;
+        sel.value = currentVal;
+      }
+
+      const net = computeOpenBalance();
+      const balEl = document.getElementById("balanceText");
+      if (Math.abs(net) < 0.005) {
+        balEl.textContent = `All settled (${fmtEur(0)})`;
+      } else if (net > 0) {
+        balEl.textContent = `${b} → ${a}: ${fmtEur(net)}`;
+      } else {
+        balEl.textContent = `${a} → ${b}: ${fmtEur(Math.abs(net))}`;
+      }
+
+      document.getElementById("openCountText").textContent =
+        `${state.openReceipts.length} open receipt${state.openReceipts.length === 1 ? "" : "s"}`;
+
+      const mStats = computeMonthlyStats();
+      document.getElementById("monthlyTotalText").textContent = fmtEur(mStats.total);
+      document.getElementById("monthlyBreakdownText").textContent =
+        `${a}: ${fmtEur(mStats.spendA)} · ${b}: ${fmtEur(mStats.spendB)}`;
+
+      document.getElementById("receiptTitle").value = state.draft.title || "";
+      document.getElementById("paidBySelect").value = state.draft.paidBy || "a";
+
+      const draftList = document.getElementById("draftItemsList");
+      if (!state.draft.items.length) {
+        draftList.innerHTML = `<div class="sub">No items in current receipt yet. Add an item above.</div>`;
+      } else {
+        draftList.innerHTML = state.draft.items.map(item => `
+          <div class="item-row">
+            <div>
+              <div class="item-name">${escapeHtml(item.name)}</div>
+              <div class="item-price">${fmtEur(item.price)} ${item.split ? "" : "· Unassigned"}</div>
+            </div>
+            <div class="row">
+              <div class="split-group">
+                <button type="button" class="split-btn ${item.split === "both" ? "selected" : ""}" onclick="setItemSplit('${item.id}', 'both')">50/50</button>
+                <button type="button" class="split-btn ${item.split === "a" ? "selected" : ""}" onclick="setItemSplit('${item.id}', 'a')">${escapeHtml(a)}</button>
+                <button type="button" class="split-btn ${item.split === "b" ? "selected" : ""}" onclick="setItemSplit('${item.id}', 'b')">${escapeHtml(b)}</button>
+              </div>
+              <button type="button" class="btn-danger btn-sm" onclick="removeDraftItem('${item.id}')" aria-label="Remove item">×</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const fixedList = document.getElementById("fixedList");
+      if (!state.fixedCosts.length) {
+        fixedList.innerHTML = `<div class="sub">No fixed monthly costs added.</div>`;
+      } else {
+        fixedList.innerHTML = state.fixedCosts.map(fc => {
+          const isLoggedThisMonth = Array.isArray(fc.loggedMonths) && fc.loggedMonths.includes(mk);
+          const payerName = fc.paidBy === "b" ? b : a;
+          return `
+            <div class="item-row">
+              <div>
+                <div class="item-name">
+                  ${escapeHtml(fc.name)}
+                  ${isLoggedThisMonth ? `<span class="badge-logged">Logged ${mk}</span>` : ""}
+                </div>
+                <div class="item-price">${fmtEur(fc.amount)} · Paid by ${escapeHtml(payerName)}</div>
+              </div>
+              <div class="row">
+                <button type="button" class="btn-ok btn-sm" onclick="logFixedToHistory('${fc.id}')">Log to History</button>
+                <button type="button" class="btn-danger btn-sm" onclick="deleteFixed('${fc.id}')">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const histList = document.getElementById("historyList");
+      if (!state.history.length) {
+        histList.innerHTML = `<div class="sub">No history entries yet.</div>`;
+      } else {
+        histList.innerHTML = state.history.slice().reverse().map(entry => {
+          const sum = entry.items
+            ? entry.items.reduce((acc, i) => acc + (Number(i.price) || 0), 0)
+            : (Number(entry.amount) || 0);
+          return `
+            <div class="item-row">
+              <div>
+                <div class="item-name">${escapeHtml(entry.title)}</div>
+                <div class="item-price">${entry.date || mk} · ${entry.isSettlement ? "Settlement" : fmtEur(sum)}</div>
+              </div>
+              <button type="button" class="btn-sm" onclick="deleteHistory('${entry.id}')">Remove</button>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.setItemSplit = (id, split) => {
+      const found = state.draft.items.find(i => i.id === id);
+      if (found) found.split = split;
+      render();
+    };
+
+    window.removeDraftItem = (id) => {
+      state.draft.items = state.draft.items.filter(i => i.id !== id);
+      render();
+    };
+
+    document.getElementById("splitRemaining5050Btn").addEventListener("click", () => {
+      let changed = 0;
+      for (const item of state.draft.items) {
+        if (!item.split) {
+          item.split = "both";
+          changed++;
+        }
+      }
+      render();
+      showToast(changed ? `Assigned ${changed} item(s) to 50/50` : "All items already assigned");
+    });
+
+    document.getElementById("addItemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById("itemName");
+      const priceEl = document.getElementById("itemPrice");
+      const name = nameEl.value.trim();
+      const price = parseFloat(priceEl.value);
+      if (!name || isNaN(price) || price <= 0) return;
+
+      state.draft.items.push({
+        id: crypto.randomUUID(),
+        name,
+        price,
+        split: null
+      });
+      nameEl.value = "";
+      priceEl.value = "";
+      nameEl.focus();
+      render();
+    });
+
+    document.getElementById("receiptTitle").addEventListener("input", (e) => {
+      state.draft.title = e.target.value;
+      persist();
+    });
+
+    document.getElementById("paidBySelect").addEventListener("change", (e) => {
+      state.draft.paidBy = e.target.value;
+      render();
+    });
+
+    document.getElementById("saveReceiptBtn").addEventListener("click", () => {
+      if (!state.draft.items.length) {
+        showToast("Add at least one item first");
+        return;
+      }
+      const unassigned = state.draft.items.filter(i => !i.split).length;
+      if (unassigned > 0) {
+        showToast(`${unassigned} item(s) unassigned — tap 50/50 or choose a person`);
+        return;
+      }
+
+      const receipt = {
+        id: crypto.randomUUID(),
+        title: (state.draft.title || "Receipt").trim(),
+        paidBy: state.draft.paidBy || "a",
+        monthKey: currentMonthKey(),
+        date: new Date().toISOString().slice(0, 10),
+        items: state.draft.items.map(i => ({ ...i }))
       };
-    })
-  });
-  save();render();
-}
 
-var calcCur="0",calcPrev="",calcOp="",calcResetNext=false;
-function updateCalc(){
-  $("calcVal").textContent=calcCur;
-  $("calcExpr").textContent=calcPrev+(calcOp?" "+calcOp:"");
-}
-function computeCalc(a,b,op){
-  var x=parseFloat(a),y=parseFloat(b);
-  if(!isFinite(x)||!isFinite(y))return "0";
-  var res=0;
-  if(op==="+")res=x+y;
-  else if(op==="-")res=x-y;
-  else if(op==="*")res=x*y;
-  else if(op==="/")res=y===0?0:x/y;
-  return String(Math.round(res*10000)/10000);
-}
-$("calcGrid").onclick=function(e){
-  var btn=e.target.closest("[data-c]");if(!btn)return;
-  var k=btn.dataset.c;
-  if(k==="C"){calcCur="0";calcPrev="";calcOp="";calcResetNext=false}
-  else if(k==="BS"){
-    if(calcResetNext){calcCur="0";calcResetNext=false}
-    else{calcCur=calcCur.length>1?calcCur.slice(0,-1):"0"}
-  }else if(k==="%"){
-    calcCur=String(Math.round((parseFloat(calcCur)||0)*100)/10000);
-  }else if(k==="+"||k==="-"||k==="*"||k==="/"){
-    if(calcOp&&!calcResetNext&&calcPrev!==""){calcCur=computeCalc(calcPrev,calcCur,calcOp)}
-    calcPrev=calcCur;calcOp=k;calcResetNext=true;
-  }else if(k==="="){
-    if(calcOp&&calcPrev!==""){calcCur=computeCalc(calcPrev,calcCur,calcOp);calcPrev="";calcOp="";calcResetNext=true}
-  }else if(k==="."){
-    if(calcResetNext){calcCur="0.";calcResetNext=false}
-    else if(calcCur.indexOf(".")===-1){calcCur+="."}
-  }else{
-    if(calcResetNext||calcCur==="0"){calcCur=k;calcResetNext=false}
-    else if(calcCur.length<12){calcCur+=k}
-  }
-  updateCalc();
-};
-
-function shrink(file){return new Promise(function(res,rej){
-  var img=new Image(),url=URL.createObjectURL(file);
-  img.onload=function(){
-    var s=Math.min(1,1600/Math.max(img.width,img.height));
-    var c=document.createElement("canvas");
-    c.width=Math.max(1,Math.round(img.width*s));
-    c.height=Math.max(1,Math.round(img.height*s));
-    var ctx=c.getContext("2d");
-    ctx.fillStyle="#ffffff";
-    ctx.fillRect(0,0,c.width,c.height);
-    ctx.drawImage(img,0,0,c.width,c.height);
-    URL.revokeObjectURL(url);
-    c.toBlob(function(b){b?res(b):rej(new Error("blob"))},"image/jpeg",0.85);
-  };
-  img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("img"))};
-  img.src=url;
-})}
-
-function b64(blob){return new Promise(function(res,rej){
-  var r=new FileReader();
-  r.onload=function(){
-    var str=String(r.result||"");
-    var idx=str.indexOf(",");
-    res(idx>-1?str.slice(idx+1):str);
-  };
-  r.onerror=rej;
-  r.readAsDataURL(blob);
-})}
-
-var PROMPT="Read this receipt image carefully and extract all purchased line items. "+
- 'Return valid JSON with this exact shape: {"store":"store name or empty string","items":[{"name":"item name","price":1.99}]}. '+
- "Rules: "+
- "1) Each item in items must have a non-empty name and a numeric price in currency units (use a dot for decimals, e.g. 1.99). "+
- "2) If a quantity > 1 is shown on a single line (e.g. 3 x Eggs), include the quantity prefix in name (like '3x Eggs') and set price to the line total. "+
- "3) Include item discounts/deposits as negative numbers if clearly shown on their own line. "+
- "4) Exclude subtotal, total, tax/VAT, payment method, card last digits, loyalty points, and change. "+
- "5) Keep item names in the receipt's language.";
-
-function parseNum(val){
-  if(typeof val==="number")return isFinite(val)?val:NaN;
-  if(typeof val==="string"){
-    var s=val.trim().replace(/\s+/g,"");
-    if(!s)return NaN;
-    var neg=/^-/.test(s)||/\-$/.test(s)||/^\(.*\)$/.test(s);
-    s=s.replace(/[()−–—€$£¥kčzl\s]/gi,"");
-    if(s.indexOf(",")>-1&&s.indexOf(".")>-1){
-      if(s.lastIndexOf(",")>s.lastIndexOf(".")){s=s.replace(/\./g,"").replace(",",".")}
-      else{s=s.replace(/,/g,"")}
-    }else if(s.indexOf(",")>-1){
-      var parts=s.split(",");
-      if(parts.length===2&&parts[1].length<=2){s=parts[0].replace(/\./g,"")+"."+parts[1]}
-      else{s=s.replace(/,/g,"")}
-    }
-    var n=parseFloat(s);
-    if(!isFinite(n))return NaN;
-    if(neg&&n>0)n=-n;
-    return n;
-  }
-  return NaN;
-}
-
-function extractJsonObject(raw){
-  var cleaned=String(raw||"").replace(/```json|```/gi,"").trim();
-  if(!cleaned)return null;
-  try{return JSON.parse(cleaned)}catch(e){}
-  var startObj=cleaned.indexOf("{"),endObj=cleaned.lastIndexOf("}");
-  if(startObj>-1&&endObj>startObj){
-    try{return JSON.parse(cleaned.slice(startObj,endObj+1))}catch(e){}
-  }
-  var startArr=cleaned.indexOf("["),endArr=cleaned.lastIndexOf("]");
-  if(startArr>-1&&endArr>startArr){
-    try{return JSON.parse(cleaned.slice(startArr,endArr+1))}catch(e){}
-  }
-  return null;
-}
-
-function normalizePayload(parsed){
-  var store="";
-  var list=[];
-  if(Array.isArray(parsed)){
-    list=parsed;
-  }else if(parsed&&typeof parsed==="object"){
-    store=String(parsed.store||parsed.merchant||parsed.vendor||"").trim();
-    if(Array.isArray(parsed.items))list=parsed.items;
-    else if(Array.isArray(parsed.line_items))list=parsed.line_items;
-    else if(Array.isArray(parsed.lines))list=parsed.lines;
-    else if(Array.isArray(parsed.products))list=parsed.products;
-  }
-  var items=list.map(function(it){
-    if(!it||typeof it!=="object")return null;
-    var rawName=it.name!==undefined?it.name:(it.title!==undefined?it.title:(it.item!==undefined?it.item:(it.description||"")));
-    var rawPrice=it.price!==undefined?it.price:(it.amount!==undefined?it.amount:(it.total!==undefined?it.total:(it.line_total!==undefined?it.line_total:it.value)));
-    var p=parseNum(rawPrice);
-    if(!isFinite(p))return null;
-    var nm=String(rawName||"").replace(/\s+/g," ").trim().slice(0,60)||"Item";
-    return {name:nm,price:Math.round(p*100)};
-  }).filter(function(x){return x!==null});
-  return {store:store.slice(0,40),items:items};
-}
-
-function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
-
-async function callGemini(model,data){
-  var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{
-    method:"POST",
-    headers:{"Content-Type":"application/json","x-goog-api-key":CFG.key},
-    body:JSON.stringify({
-      contents:[{role:"user",parts:[{text:PROMPT},{inline_data:{mime_type:"image/jpeg",data:data}}]}],
-      generationConfig:{
-        responseMimeType:"application/json",
-        responseSchema:{
-          type:"OBJECT",
-          properties:{
-            store:{type:"STRING"},
-            items:{
-              type:"ARRAY",
-              items:{
-                type:"OBJECT",
-                properties:{
-                  name:{type:"STRING"},
-                  price:{type:"NUMBER"}
-                },
-                required:["name","price"]
-              }
-            }
-          },
-          required:["items"]
-        }
-      }
-    })
-  });
-  var j=null;try{j=await r.json()}catch(e){}
-  if(!r.ok){var err=new Error((j&&j.error&&j.error.message)||("HTTP "+r.status));err.status=r.status;throw err}
-  var cand=j&&j.candidates&&j.candidates[0];
-  if(cand&&cand.finishReason==="SAFETY"){
-    var sErr=new Error("Blocked by safety filter");
-    sErr.status=400;
-    throw sErr;
-  }
-  var parts=(cand&&cand.content&&cand.content.parts)||[];
-  var text=parts.filter(function(p){return !p.thought}).map(function(p){return p.text||""}).join("");
-  if(!text.trim())text=parts.map(function(p){return p.text||""}).join("");
-  return extractJsonObject(text);
-}
-
-async function scan(file){
-  var btn=$("scan");
-  if(!CFG.key){switchTab("settings");toast("Add your free Gemini API key in Settings first.",false);$("file").value="";return}
-  btn.disabled=true;toast("Scanning receipt...",true);
-  try{
-    var data=await b64(await shrink(file));
-    var list=(CFG.model?[CFG.model]:[]).concat(MODELS.filter(function(m){return m!==CFG.model}));
-    var normalized=null,lastErr=null;
-    for(var k=0;k<list.length;k++){
-      try{
-        toast("Reading receipt ("+list[k]+")...",true);
-        var parsed=await callGemini(list[k],data);
-        var candidate=normalizePayload(parsed);
-        if(candidate.items.length){
-          normalized=candidate;
-          break;
-        }
-        lastErr=new Error("Empty items from "+list[k]);
-      }catch(e){
-        lastErr=e;
-        var retryable=!e.status||e.status===404||e.status===429||e.status===500||e.status===502||e.status===503||e.status===504||(e.status===400&&/model|not found|supported|schema|parameter|temperature/i.test(e.message));
-        if(!retryable)break;
-        if(e.status===503||e.status===429)await sleep(700);
-      }
-    }
-    if(!normalized||!normalized.items.length){
-      if(lastErr&&lastErr.status&&(lastErr.status===401||lastErr.status===403||lastErr.status===429)){
-        throw lastErr;
-      }
-      toast("Couldn’t find items ("+(lastErr?lastErr.message.slice(0,55):"no items")+"). Try a clearer photo.",false);
-    }else{
-      addReceipt(normalized.store,normalized.items);
-      toast("Added "+normalized.items.length+" items. Tap names or quantities to split!",false);
-    }
-  }catch(e){
-    var m=e&&e.status;
-    toast(m===429?"Rate limit reached. Wait 1 minute and try again.":
-      (m===400||m===403)&&/key|api_key/i.test(e&&e.message||"")?"Invalid API key. Check your key in Settings.":
-      m===403?"Request refused. Verify your API key in Settings.":
-      "Scan failed ("+(e&&e.message?e.message.slice(0,80):"error")+").",false);
-  }
-  btn.disabled=false;$("file").value="";
-}
-
-function switchTab(name){
-  document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active")});
-  document.querySelectorAll(".tab[data-tab]").forEach(function(t){t.classList.toggle("active",t.dataset.tab===name)});
-  var target=$("view-"+name);if(target)target.classList.add("active");
-}
-document.querySelectorAll(".tab[data-tab]").forEach(function(t){
-  t.onclick=function(){switchTab(t.dataset.tab)};
-});
-document.querySelectorAll("[data-go]").forEach(function(b){
-  b.onclick=function(){switchTab(b.dataset.go)};
-});
-$("quickTheme").onclick=function(){
-  var isDark=document.documentElement.getAttribute("data-theme")==="dark"||
-    (!document.documentElement.getAttribute("data-theme")&&window.matchMedia("(prefers-color-scheme:dark)").matches);
-  CFG.theme=isDark?"light":"dark";
-  saveCfg();applyTheme();
-};
-$("themeSeg").onclick=function(e){
-  var b=e.target.closest("[data-theme-opt]");if(!b)return;
-  CFG.theme=b.dataset.themeOpt;saveCfg();applyTheme();
-};
-$("currSeg").onclick=function(e){
-  var b=e.target.closest("[data-curr]");if(!b)return;
-  CFG.curr=b.dataset.curr;saveCfg();render();
-};
-
-$("prevMonth").onclick=function(){selectedMonthOffset--;renderMonthlyBreakdown()};
-$("nextMonth").onclick=function(){if(selectedMonthOffset<0){selectedMonthOffset++;renderMonthlyBreakdown()}};
-
-$("scan").onclick=function(){$("file").click()};
-$("file").onchange=function(e){var f=e.target.files&&e.target.files[0];if(f)scan(f)};
-$("manual").onclick=function(){addReceipt("",[{name:"Item",price:0}])};
-$("addPerson").onclick=addPerson;
-$("newName").onkeydown=function(e){if(e.key==="Enter")addPerson()};
-function addPerson(){var v=$("newName").value.trim();if(!v)return;S.people.push({id:uid(),name:v});$("newName").value="";save();render()}
-$("saveSet").onclick=function(){
-  var k=$("apiKey").value.trim(),m=$("model").value.trim();
-  if(k)CFG.key=k;CFG.model=m;saveCfg();$("apiKey").value="";toast("Settings saved.",false);render()};
-$("reset").onclick=function(){if(confirm("Clear all active receipts, history, and members?")){var mId=uid();S={people:[{id:mId,name:"Me"}],receipts:[],history:[]};heroUserId=mId;save();render();toast("All data cleared.",false)}};
-$("histSearch").oninput=function(){renderHistory()};
-$("archiveAll").onclick=function(){
-  if(!S.receipts.length){toast("No active receipts to save.",false);return}
-  var ids=S.receipts.map(function(r){return r.id});
-  ids.forEach(archiveReceiptById);
-  save();render();
-  toast("Saved "+ids.length+" receipt"+(ids.length===1?"":"s")+" to History.",false);
-};
-$("copySummary").onclick=function(){
-  var r=calc();
-  var lines=["Splitter Summary:"];
-  if(r.pays.length){r.pays.forEach(function(p){lines.push("- "+pname(p.from)+" pays "+pname(p.to)+" "+fmtMoney(p.c))})}
-  else{lines.push("- All settled up!")}
-  var txt=lines.join("\n");
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(function(){toast("Summary copied to clipboard!",false)}).catch(function(){toast("Could not copy automatically.",false)});
-  }
-};
-
-document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-herouser],[data-delp],[data-delr],[data-archr],[data-resth],[data-delh],[data-deli],[data-payer],[data-who],[data-all],[data-addi],[data-qmode],[data-qinc],[data-qdec]");if(!t)return;
-  if(t.dataset.herouser){
-    heroUserId=t.dataset.herouser;
-    render();
-    return;
-  }
-  var rEl=t.closest("[data-r]"),r=rEl&&S.receipts.find(function(x){return x.id===rEl.dataset.r});
-  var iEl=t.closest("[data-i]"),it=r&&iEl&&r.items.find(function(x){return x.id===iEl.dataset.i});
-  if(t.dataset.delp){
-    var id=t.dataset.delp;
-    S.people=S.people.filter(function(p){return p.id!==id});
-    if(heroUserId===id)heroUserId=S.people[0]?S.people[0].id:"";
-    S.receipts.forEach(function(r){
-      if(r.payer===id)r.payer="";
-      r.items.forEach(function(i){
-        i.who=i.who.filter(function(w){return w!==id});
-        if(i.shares&&i.shares[id]!==undefined)delete i.shares[id];
-      });
+      state.openReceipts.push(receipt);
+      state.draft.items = [];
+      render();
+      showToast("Receipt saved to open cycle");
     });
-  }
-  else if(t.dataset.archr){archiveReceiptById(t.dataset.archr);toast("Receipt archived to History.",false)}
-  else if(t.dataset.resth){
-    var hIdx=S.history.findIndex(function(x){return x.id===t.dataset.resth});
-    if(hIdx>-1){
-      var restored=S.history.splice(hIdx,1)[0];
-      delete restored.archivedAt;
-      S.receipts.unshift(restored);
-      toast("Receipt restored to active tab.",false);
-    }
-  }
-  else if(t.dataset.delh){S.history=S.history.filter(function(x){return x.id!==t.dataset.delh})}
-  else if(t.dataset.delr){S.receipts=S.receipts.filter(function(x){return x.id!==t.dataset.delr})}
-  else if(t.dataset.deli&&r){r.items=r.items.filter(function(x){return x.id!==t.dataset.deli})}
-  else if(t.dataset.payer&&r){r.payer=t.dataset.payer}
-  else if(t.dataset.who&&it){var k=it.who.indexOf(t.dataset.who);if(k>-1)it.who.splice(k,1);else it.who.push(t.dataset.who)}
-  else if(t.dataset.all&&it){it.who=it.who.length===S.people.length?[]:S.people.map(function(p){return p.id})}
-  else if(t.dataset.qmode&&it){
-    it.qtyMode=!it.qtyMode;
-    if(it.qtyMode){
-      if(!it.shares)it.shares={};
-      if(Object.keys(it.shares).length===0&&it.who&&it.who.length){
-        it.who.forEach(function(pid){it.shares[pid]=1});
-      }
-    }else{
-      if(it.shares){
-        it.who=Object.keys(it.shares).filter(function(pid){return (Number(it.shares[pid])||0)>0});
-      }
-    }
-  }
-  else if(t.dataset.qinc&&it){
-    if(!it.shares)it.shares={};
-    var pidInc=t.dataset.qinc;
-    it.shares[pidInc]=(Number(it.shares[pidInc])||0)+1;
-  }
-  else if(t.dataset.qdec&&it){
-    if(!it.shares)it.shares={};
-    var pidDec=t.dataset.qdec;
-    var curQ=Number(it.shares[pidDec])||0;
-    if(curQ>1)it.shares[pidDec]=curQ-1;
-    else delete it.shares[pidDec];
-  }
-  else if(t.dataset.addi&&r){r.items.push({id:uid(),name:"Item",price:0,who:[],qtyMode:false,shares:{}})}
-  save();render();
-});
-document.addEventListener("change",function(e){
-  if(e.target.dataset&&e.target.dataset.hdate){
-    var hid=e.target.dataset.hdate;
-    var hItem=S.history.find(function(x){return x.id===hid});
-    if(hItem){
-      var oldTs=hItem.createdAt||hItem.archivedAt||Date.now();
-      var newTs=fromDateInputVal(e.target.value,oldTs);
-      hItem.createdAt=newTs;
-      hItem.archivedAt=newTs;
-      save();render();
-      toast("Receipt date updated to "+fmtDate(newTs)+".",false);
-    }
-    return;
-  }
-  var rf=e.target.dataset&&e.target.dataset.rf;
-  if(rf==="store"){
-    var rEl0=e.target.closest("[data-r]");
-    var r0=rEl0&&S.receipts.find(function(x){return x.id===rEl0.dataset.r});
-    if(r0){r0.store=e.target.value.trim();save();render()}
-    return;
-  }
-  if(rf==="date"){
-    var rElD=e.target.closest("[data-r]");
-    var rD=rElD&&S.receipts.find(function(x){return x.id===rElD.dataset.r});
-    if(rD){
-      rD.createdAt=fromDateInputVal(e.target.value,rD.createdAt);
-      save();render();
-    }
-    return;
-  }
-  var f=e.target.dataset&&e.target.dataset.f;if(!f)return;
-  var rEl=e.target.closest("[data-r]"),iEl=e.target.closest("[data-i]");if(!rEl||!iEl)return;
-  var r=S.receipts.find(function(x){return x.id===rEl.dataset.r});var it=r&&r.items.find(function(x){return x.id===iEl.dataset.i});if(!it)return;
-  if(f==="name"){
-    it.name=e.target.value;
-    if(!it.qtyMode&&detectInitialQty(it.name)>1){
-      it.qtyMode=true;
-      if(!it.shares)it.shares={};
-    }
-  }
-  else{var v=parseFloat(String(e.target.value).replace(",","."));it.price=isFinite(v)?Math.round(v*100):0}
-  save();render();
-});
 
-load();$("model").value=CFG.model||"";render();
-if("serviceWorker" in navigator){
-  window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js").then(function(reg){
-      reg.update();
-    }).catch(function(){});
-  });
-}
-})();
-</script>
+    document.getElementById("markSettledBtn").addEventListener("click", () => {
+      const net = computeOpenBalance();
+      const { a, b } = state.members;
+      if (Math.abs(net) < 0.005) {
+        showToast("Already settled");
+        return;
+      }
+      const payer = net > 0 ? b : a;
+      const receiver = net > 0 ? a : b;
+      const amount = Math.abs(net);
+
+      state.history.push({
+        id: crypto.randomUUID(),
+        title: `Settlement: ${payer} paid ${receiver} ${fmtEur(amount)}`,
+        amount: 0,
+        isSettlement: true,
+        monthKey: currentMonthKey(),
+        date: new Date().toISOString().slice(0, 10),
+        items: []
+      });
+
+      state.history.push(...state.openReceipts);
+      state.openReceipts = [];
+      render();
+      showToast(`Settled ${fmtEur(amount)} and archived cycle`);
+    });
+
+    document.getElementById("archiveOpenBtn").addEventListener("click", () => {
+      if (!state.openReceipts.length) {
+        showToast("No open receipts to archive");
+        return;
+      }
+      state.history.push(...state.openReceipts);
+      state.openReceipts = [];
+      render();
+      showToast("Archived open receipts to History");
+    });
+
+    document.getElementById("addFixedForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById("fixedName");
+      const amtEl = document.getElementById("fixedAmount");
+      const paidSel = document.getElementById("fixedPaidBy");
+      const name = nameEl.value.trim();
+      const amount = parseFloat(amtEl.value);
+      if (!name || isNaN(amount) || amount <= 0) return;
+
+      state.fixedCosts.push({
+        id: crypto.randomUUID(),
+        name,
+        amount,
+        paidBy: paidSel.value || "a",
+        loggedMonths: []
+      });
+      nameEl.value = "";
+      amtEl.value = "";
+      render();
+    });
+
+    window.logFixedToHistory = (id) => {
+      const fc = state.fixedCosts.find(f => f.id === id);
+      if (!fc) return;
+      const mk = currentMonthKey();
+      if (!Array.isArray(fc.loggedMonths)) fc.loggedMonths = [];
+      if (!fc.loggedMonths.includes(mk)) {
+        fc.loggedMonths.push(mk);
+      }
+      state.history.push({
+        id: crypto.randomUUID(),
+        title: `${fc.name} (Fixed)`,
+        paidBy: fc.paidBy,
+        monthKey: mk,
+        date: new Date().toISOString().slice(0, 10),
+        items: [{ id: crypto.randomUUID(), name: fc.name, price: Number(fc.amount) || 0, split: "both" }]
+      });
+      render();
+      showToast(`Logged ${fc.name} for ${mk} without double-counting`);
+    };
+
+    window.deleteFixed = (id) => {
+      state.fixedCosts = state.fixedCosts.filter(f => f.id !== id);
+      render();
+    };
+
+    window.deleteHistory = (id) => {
+      state.history = state.history.filter(h => h.id !== id);
+      render();
+    };
+
+    document.getElementById("saveNamesBtn").addEventListener("click", () => {
+      const a = document.getElementById("personA").value.trim() || "Person A";
+      const b = document.getElementById("personB").value.trim() || "Person B";
+      state.members = { a, b };
+      render();
+      showToast("Updated member names");
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      downloadBlob(blob, `splitflow-v13-${currentMonthKey()}.json`);
+      showToast("Exported JSON backup");
+    });
+
+    document.getElementById("importJsonTriggerBtn").addEventListener("click", () => {
+      document.getElementById("importJsonInput").click();
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data || typeof data !== "object") throw new Error("Invalid JSON");
+        state = { ...defaultState(), ...data };
+        render();
+        showToast("Imported backup successfully");
+      } catch {
+        showToast("Invalid JSON backup file");
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const rows = [["Date", "Month", "Title", "Type", "Amount_EUR"]];
+      for (const h of state.history) {
+        const amt = h.isSettlement
+          ? 0
+          : (h.items || []).reduce((acc, i) => acc + (Number(i.price) || 0), 0);
+        rows.push([
+          h.date || "",
+          h.monthKey || "",
+          `"${String(h.title || "").replace(/"/g, '""')}"`,
+          h.isSettlement ? "Settlement" : "Expense",
+          amt.toFixed(2)
+        ]);
+      }
+      const csv = rows.map(r => r.join(",")).join("\n");
+      downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8;" }), `splitflow-history-${currentMonthKey()}.csv`);
+      showToast("Exported CSV");
+    });
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    render();
+  </script>
 </body>
 </html>
