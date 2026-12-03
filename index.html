@@ -207,9 +207,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
 .rcp-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .rcp-store{
   font-size:16px;font-weight:700;color:var(--ink);border:0;background:transparent;
-  padding:3px 6px;border-radius:8px;width:100%;min-width:0;
+  padding:4px 7px;border-radius:8px;width:100%;min-width:0;
 }
-.rcp-store:focus{outline:none;background:var(--bg)}
+.rcp-store:focus{outline:none;background:var(--bg);box-shadow:0 0 0 2px rgba(31,122,90,0.22)}
 .rcp-act{
   border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);
   border-radius:10px;padding:5px 9px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;
@@ -303,6 +303,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
   cursor:pointer;display:inline-flex;align-items:center;gap:5px;
 }
 .fx-preset-btn:active{transform:scale(0.96)}
+.fx-preset-btn.free-btn{
+  background:rgba(255,255,255,0.22);
+  border-color:rgba(255,255,255,0.55);
+}
 .fx-icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 10px}
 .fx-ico-opt{
   border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);
@@ -315,19 +319,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
   display:grid;place-items:center;flex-shrink:0;cursor:pointer;border:1px solid transparent;
 }
 .fx-badge-ico:hover{border-color:var(--acc)}
-.fx-freq-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
+.fx-freq-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}
 .fx-freq-btn{
   border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);
-  border-radius:9px;padding:6px 4px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;
+  border-radius:9px;padding:6px 4px;font-size:11.5px;font-weight:700;cursor:pointer;text-align:center;
 }
 .fx-freq-btn.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .fx-eq-note{
   font-size:12px;font-weight:700;color:var(--acc-soft-ink);
   background:var(--acc-soft);padding:3px 9px;border-radius:999px;
-}
-.fx-logged-tag{
-  font-size:11px;font-weight:700;color:var(--acc-soft-ink);
-  background:var(--acc-soft);padding:2px 8px;border-radius:999px;
 }
 
 .transfer{
@@ -492,30 +492,40 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
     </div>
   </section>
 
-  <!-- TAB 2: HOUSEHOLD FIXED COSTS -->
+  <!-- TAB 2: HOUSEHOLD FIXED & EXTRA COSTS -->
   <section class="view" id="view-fixed">
     <div class="fx-hero">
       <div class="fx-hero-top">
         <div>
-          <div class="hero-label">Household Fixed Monthly</div>
+          <div class="hero-label">Household Fixed & Extras</div>
           <div class="fx-hero-val" id="fxHeroMonthly">0,00 € / mo</div>
-          <div class="fx-hero-sub" id="fxHeroSub">0 recurring bills • Included in monthly spend</div>
+          <div class="fx-hero-sub" id="fxHeroSub">0 active bills • Included in monthly spend</div>
         </div>
-        <button type="button" class="btn-hero" id="addFixedBtn" style="padding:10px 14px;font-size:14px">+ Add Bill</button>
+        <button type="button" class="btn-hero" id="addFixedBtn" style="padding:10px 14px;font-size:14px">+ Custom Bill</button>
       </div>
       <div class="fx-presets" id="fxPresets">
         <button type="button" class="fx-preset-btn" data-fxpreset="house" data-fxlabel="Rent">+ Rent</button>
-        <button type="button" class="fx-preset-btn" data-fxpreset="water" data-fxlabel="Water">+ Water</button>
+        <button type="button" class="fx-preset-btn" data-fxpreset="mortgage" data-fxlabel="Mortgage">+ Mortgage</button>
+        <button type="button" class="fx-preset-btn" data-fxpreset="gaselec" data-fxlabel="Gas & Electricity">+ Gas &amp; Elec</button>
         <button type="button" class="fx-preset-btn" data-fxpreset="electric" data-fxlabel="Electricity">+ Electricity</button>
         <button type="button" class="fx-preset-btn" data-fxpreset="gas" data-fxlabel="Gas">+ Gas</button>
-        <button type="button" class="fx-preset-btn" data-fxpreset="fuel" data-fxlabel="Car Fuel">+ Fuel</button>
+        <button type="button" class="fx-preset-btn" data-fxpreset="water" data-fxlabel="Water">+ Water</button>
         <button type="button" class="fx-preset-btn" data-fxpreset="wifi" data-fxlabel="Internet">+ Internet</button>
+        <button type="button" class="fx-preset-btn" data-fxpreset="health" data-fxlabel="Health Insurance">+ Health Ins.</button>
+        <button type="button" class="fx-preset-btn" data-fxpreset="loan" data-fxlabel="Loan">+ Loan</button>
+        <button type="button" class="fx-preset-btn" data-fxpreset="fuel" data-fxlabel="Car Fuel">+ Fuel</button>
+        <button type="button" class="fx-preset-btn" data-fxpreset="phone" data-fxlabel="Mobile Plan">+ Mobile</button>
+        <button type="button" class="fx-preset-btn" data-fxpreset="subs" data-fxlabel="Subscriptions">+ Subs</button>
+        <button type="button" class="fx-preset-btn free-btn" data-fxpreset="free" data-fxlabel="" data-fxfreq="once">+ Free Spend</button>
       </div>
     </div>
 
     <div class="sec-head">
-      <span class="sec-title">Recurring Household Bills</span>
-      <span class="sec-count" id="fxCount">0 active</span>
+      <span class="sec-title">Recurring &amp; Custom Bills</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" class="rcp-act save-h" id="logAllDueBtn" style="display:none">Log All Due</button>
+        <span class="sec-count" id="fxCount">0 active</span>
+      </div>
     </div>
     <div id="fixedList"></div>
   </section>
@@ -644,19 +654,27 @@ var MODELS=["gemini-3.5-flash-lite","gemini-3.6-flash","gemini-3.8-flash","gemin
 var selectedMonthOffset=0;
 var heroUserId="";
 var openIconPickerId="";
+var focusFixedId="";
 
 var FX_ICONS={
   house:{label:"Rent",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg>'},
-  water:{label:"Water",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'},
+  mortgage:{label:"Mortgage",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/><circle cx="12" cy="15" r="1.5"/></svg>'},
+  gaselec:{label:"Gas & Elec",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 2 3 13 10 13 9 21 17 10 10 10 11 2"/><path d="M19 14c1.3 1.4 2 2.8 2 4a3 3 0 1 1-6 0c0-1.2.7-2.6 2-4 .5.9 1.2 1.6 2 2 0-.7.3-1.4 0-2z"/></svg>'},
   electric:{label:"Electric",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'},
   gas:{label:"Gas",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>'},
-  fuel:{label:"Fuel",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>'},
+  water:{label:"Water",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'},
   wifi:{label:"Internet",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>'},
+  health:{label:"Health Ins.",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/><path d="M12 8v6"/><path d="M9 11h6"/></svg>'},
+  loan:{label:"Loan",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="5 6 12 3 19 6"/><line x1="6" y1="10" x2="6" y2="21"/><line x1="10" y1="10" x2="10" y2="21"/><line x1="14" y1="10" x2="14" y2="21"/><line x1="18" y1="10" x2="18" y2="21"/></svg>'},
+  fuel:{label:"Fuel",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>'},
+  phone:{label:"Mobile",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>'},
+  subs:{label:"Subs",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>'},
+  free:{label:"Free Spend",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9A2 2 0 0 0 13 8h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-1.8-1"/><path d="M12 6v2"/><path d="M12 16v2"/></svg>'},
   shield:{label:"Insurance",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'},
-  repeat:{label:"Other",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>'}
+  custom:{label:"Custom",svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>'}
 };
 
-function fxSvg(key){return (FX_ICONS[key]||FX_ICONS.house).svg}
+function fxSvg(key){return (FX_ICONS[key]||FX_ICONS.custom).svg}
 
 function uid(){return Math.random().toString(36).slice(2,9)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -748,6 +766,9 @@ function isFixedActiveInMonth(fx,targetDate){
   var startTs=fx.date||Date.now();
   var sd=new Date(startTs);
   if(isNaN(sd.getTime()))sd=new Date();
+  if(fx.freq==="once"){
+    return sd.getFullYear()===targetDate.getFullYear()&&sd.getMonth()===targetDate.getMonth();
+  }
   var startMonth=new Date(sd.getFullYear(),sd.getMonth(),1);
   return targetDate.getTime()>=startMonth.getTime();
 }
@@ -989,25 +1010,35 @@ function render(){
 }
 
 function renderFixed(){
+  var nowMonth=getTargetMonth(0);
   var activeList=S.fixed.filter(function(fx){return fx.active!==false});
+  var dueList=activeList.filter(function(fx){return !isFixedLoggedInMonth(fx,nowMonth)&&(Number(fx.amount)||0)>0});
   var totalMonthly=activeList.reduce(function(sum,fx){return sum+getFixedMonthlyCents(fx)},0);
   $("fxHeroMonthly").textContent=fmtMoney(totalMonthly)+" / mo";
   $("fxHeroSub").textContent=activeList.length+" active bill"+(activeList.length===1?"":"s")+(CFG.includeFixed!==false?" • Included in monthly spend":" • Tracked separately");
   $("fxCount").textContent=activeList.length+" active";
 
+  var logAllBtn=$("logAllDueBtn");
+  if(dueList.length>1){
+    logAllBtn.style.display="inline-block";
+    logAllBtn.textContent="Log All Due ("+dueList.length+")";
+  }else{
+    logAllBtn.style.display="none";
+  }
+
   var el=$("fixedList");
   if(!S.fixed.length){
-    el.innerHTML='<div class="card empty"><div class="empty-ico">'+fxSvg("house")+'</div><strong style="color:var(--ink)">No household fixed costs yet</strong><div style="font-size:13.5px;margin-top:4px">Tap a preset like <b>+ Rent</b>, <b>+ Water</b>, or <b>+ Fuel</b> above to add recurring bills.</div></div>';
+    el.innerHTML='<div class="card empty"><div class="empty-ico">'+fxSvg("house")+'</div><strong style="color:var(--ink)">No fixed or custom bills yet</strong><div style="font-size:13.5px;margin-top:4px">Tap <b>+ Custom Bill</b> to write anything you want, or pick a preset like <b>+ Gas &amp; Elec</b> or <b>+ Health Ins.</b> above.</div></div>';
     return;
   }
 
-  var nowMonth=getTargetMonth(0);
   var allSelectedBtn=S.people.length===2?"Both (50/50)":"Everyone";
   el.innerHTML=S.fixed.map(function(fx){
     var mEq=getFixedMonthlyCents(fx);
     var isAllOn=fx.who&&fx.who.length===S.people.length&&S.people.length>1;
     var showPicker=openIconPickerId===fx.id;
     var loggedThisMonth=isFixedLoggedInMonth(fx,nowMonth);
+    var isOnce=fx.freq==="once";
     var pickerHtml=showPicker?'<div class="fx-icon-grid">'+Object.keys(FX_ICONS).map(function(k){
       return '<button type="button" class="fx-ico-opt'+(fx.icon===k?' on':'')+'" data-fxsetico="'+k+'">'+FX_ICONS[k].svg+'<span>'+FX_ICONS[k].label+'</span></button>';
     }).join("")+'</div>':"";
@@ -1015,21 +1046,22 @@ function renderFixed(){
     return '<div class="card" data-fx="'+fx.id+'">'+
       '<div class="rcp-head">'+
         '<button type="button" class="fx-badge-ico" data-fxtoggleico="'+fx.id+'" title="Change icon">'+fxSvg(fx.icon)+'</button>'+
-        '<input type="text" class="rcp-store" data-fxf="name" value="'+esc(fx.name||"Bill")+'" aria-label="Fixed cost name">'+
+        '<input type="text" class="rcp-store" data-fxf="name" value="'+esc(fx.name||"")+'" placeholder="Write bill or expense name..." aria-label="Bill name">'+
         '<input type="number" inputmode="decimal" step="0.01" class="item-pr" data-fxf="amount" value="'+((Number(fx.amount)||0)/100).toFixed(2)+'" aria-label="Amount">'+
-        '<button type="button" class="item-rm" data-delfx="'+fx.id+'" aria-label="Delete fixed cost">✕</button>'+
+        '<button type="button" class="item-rm" data-delfx="'+fx.id+'" aria-label="Delete bill">✕</button>'+
       '</div>'+
       pickerHtml+
       '<div class="fx-freq-row">'+
         '<button type="button" class="fx-freq-btn'+(fx.freq==="monthly"||!fx.freq?' on':'')+'" data-fxfreq="monthly">Monthly</button>'+
         '<button type="button" class="fx-freq-btn'+(fx.freq==="quarterly"?' on':'')+'" data-fxfreq="quarterly">Quarterly</button>'+
         '<button type="button" class="fx-freq-btn'+(fx.freq==="yearly"?' on':'')+'" data-fxfreq="yearly">Yearly</button>'+
+        '<button type="button" class="fx-freq-btn'+(fx.freq==="once"?' on':'')+'" data-fxfreq="once">One-off</button>'+
       '</div>'+
       '<div class="rcp-meta-bar">'+
         '<div class="chip-group"><span class="payer-lbl">Paid by</span>'+
         S.people.map(function(p){return '<button type="button" class="chip'+(fx.payer===p.id?' on':'')+'" data-fxpayer="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+
         '</div>'+
-        '<label class="date-pill" title="Billing / start date"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><input type="date" class="date-inp" data-fxf="date" value="'+toDateInputVal(fx.date)+'"></label>'+
+        '<label class="date-pill" title="Billing / expense date"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><input type="date" class="date-inp" data-fxf="date" value="'+toDateInputVal(fx.date)+'"></label>'+
       '</div>'+
       '<div style="padding-top:10px">'+
         '<div class="chip-group">'+
@@ -1041,11 +1073,20 @@ function renderFixed(){
       '</div>'+
       '<div class="rcp-foot" style="margin-top:10px">'+
         '<button type="button" class="btn-ghost" data-fxlog="'+fx.id+'">'+(loggedThisMonth?'Logged This Month ✓':'Log to History')+'</button>'+
-        '<span class="fx-eq-note">'+fmtMoney(mEq)+' / mo</span>'+
+        '<span class="fx-eq-note">'+(isOnce?fmtMoney(mEq)+' one-off':fmtMoney(mEq)+' / mo')+'</span>'+
       '</div>'+
-      ((!fx.who||!fx.who.length)?'<div class="alert-pill">Select who splits this fixed cost above</div>':'')+
+      ((!fx.who||!fx.who.length)?'<div class="alert-pill">Select who splits this bill above</div>':'')+
     '</div>';
   }).join("");
+
+  if(focusFixedId){
+    var targetInp=el.querySelector('[data-fx="'+focusFixedId+'"] [data-fxf="name"]');
+    focusFixedId="";
+    if(targetInp){
+      targetInp.focus();
+      targetInp.select();
+    }
+  }
 }
 
 function renderMonthlyBreakdown(){
@@ -1230,15 +1271,16 @@ function archiveReceiptById(id){
   S.receipts.splice(idx,1);
 }
 
-function addFixedCost(icon,name){
+function addFixedCost(icon,name,freq,shouldFocus){
   var me=S.people[0];
   var allIds=S.people.map(function(p){return p.id});
+  var newId=uid();
   var newFx={
-    id:uid(),
-    icon:icon||"house",
-    name:name||"Rent",
+    id:newId,
+    icon:icon||"custom",
+    name:(name!==undefined&&name!==null)?name:"",
     amount:0,
-    freq:"monthly",
+    freq:freq||"monthly",
     date:Date.now(),
     payer:me?me.id:"",
     who:allIds,
@@ -1246,6 +1288,7 @@ function addFixedCost(icon,name){
     loggedMonths:[]
   };
   S.fixed.unshift(newFx);
+  if(shouldFocus)focusFixedId=newId;
   save();render();
 }
 
@@ -1258,18 +1301,19 @@ function logFixedToHistory(fx){
   if(fx.loggedMonths.indexOf(mk)===-1){
     fx.loggedMonths.push(mk);
   }
-  var freqLabel=fx.freq==="yearly"?"Yearly":fx.freq==="quarterly"?"Quarterly":"Monthly";
+  var freqLabel=fx.freq==="yearly"?"Yearly":fx.freq==="quarterly"?"Quarterly":fx.freq==="once"?"One-off":"Monthly";
+  var billTitle=(fx.name||"Custom Bill").trim()||"Custom Bill";
   var snap={
     id:uid(),
     createdAt:targetTs,
     archivedAt:Date.now(),
-    store:(fx.name||"Fixed Cost")+" ("+freqLabel+")",
-    fxIcon:fx.icon||"house",
+    store:billTitle+" ("+freqLabel+")",
+    fxIcon:fx.icon||"custom",
     payer:fx.payer||"",
     payerName:fx.payer?pname(fx.payer):"Unknown",
     items:[{
       id:uid(),
-      name:fx.name||"Fixed Cost",
+      name:billTitle,
       price:Number(fx.amount)||0,
       who:(fx.who||[]).slice(),
       whoNames:(fx.who||[]).map(pname),
@@ -1278,6 +1322,9 @@ function logFixedToHistory(fx){
     }]
   };
   S.history.unshift(snap);
+  if(fx.freq==="once"){
+    S.fixed=S.fixed.filter(function(x){return x.id!==fx.id});
+  }
 }
 
 function addReceipt(store,items){
@@ -1566,10 +1613,19 @@ $("nextMonth").onclick=function(){if(selectedMonthOffset<0){selectedMonthOffset+
 $("scan").onclick=function(){$("file").click()};
 $("file").onchange=function(e){var f=e.target.files&&e.target.files[0];if(f)scan(f)};
 $("manual").onclick=function(){addReceipt("",[{name:"Item",price:0}])};
-$("addFixedBtn").onclick=function(){addFixedCost("house","Rent")};
+$("addFixedBtn").onclick=function(){addFixedCost("custom","","monthly",true)};
 $("fxPresets").onclick=function(e){
   var b=e.target.closest("[data-fxpreset]");if(!b)return;
-  addFixedCost(b.dataset.fxpreset,b.dataset.fxlabel);
+  var isFree=(b.dataset.fxpreset==="free");
+  addFixedCost(b.dataset.fxpreset,b.dataset.fxlabel,b.dataset.fxfreq||"monthly",isFree);
+};
+$("logAllDueBtn").onclick=function(){
+  var nowMonth=getTargetMonth(0);
+  var due=S.fixed.filter(function(fx){return fx.active!==false&&!isFixedLoggedInMonth(fx,nowMonth)&&(Number(fx.amount)||0)>0});
+  if(!due.length){toast("No unlogged bills due this month.",false);return}
+  due.slice().forEach(logFixedToHistory);
+  save();render();
+  toast("Logged "+due.length+" bill"+(due.length===1?"":"s")+" to History without double-counting!",false);
 };
 $("addPerson").onclick=addPerson;
 $("newName").onkeydown=function(e){if(e.key==="Enter")addPerson()};
@@ -1627,8 +1683,9 @@ document.addEventListener("click",function(e){
     }else if(t.dataset.fxall){
       fx.who=(fx.who&&fx.who.length===S.people.length)?[]:S.people.map(function(p){return p.id});
     }else if(t.dataset.fxlog){
+      var loggedName=(fx.name||"Custom Bill").trim()||"Custom Bill";
       logFixedToHistory(fx);
-      toast("Logged "+(fx.name||"bill")+" to History without double-counting!",false);
+      toast("Logged "+loggedName+" to History!",false);
     }
     save();render();
     return;
@@ -1703,7 +1760,7 @@ document.addEventListener("change",function(e){
     var fxEl=e.target.closest("[data-fx]");
     var fx=fxEl&&S.fixed.find(function(x){return x.id===fxEl.dataset.fx});
     if(fx){
-      if(fxf==="name")fx.name=e.target.value.trim()||"Bill";
+      if(fxf==="name")fx.name=e.target.value.trim();
       else if(fxf==="amount"){
         var av=parseFloat(String(e.target.value).replace(",","."));
         fx.amount=isFinite(av)?Math.round(av*100):0;
