@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Receipt Splitter",
   "short_name": "Splitter",
-  "description": "Scan receipts with Gemini AI and split itemized bills fairly among friends.",
+  "description": "Scan receipts with Gemini AI and split itemized bills and household fixed costs fairly.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
